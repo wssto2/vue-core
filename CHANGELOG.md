@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.23.2 — draft
+## 0.23.2 — 2026-11-27
 
 ### Fixed
 - **button:** a keyboard shortcut no longer throws on a `keydown` without a `key` — Chrome's autofill dispatches one (a plain `Event`) when a saved password or address is picked; `matchesShortcut` now returns `false` for it.
