@@ -28,6 +28,8 @@ export interface KeyboardShortcut {
 const SYMBOL_KEY = /^[^\p{L}\p{N}\s]$/u;
 
 export function matchesShortcut(event: KeyboardEvent, shortcut: KeyboardShortcut): boolean {
+  // Chrome's autofill dispatches a keydown that is a plain Event, without a key.
+  if (typeof event.key !== "string") return false;
   const shift = (shortcut.shiftKey === undefined && SYMBOL_KEY.test(shortcut.key)) || event.shiftKey === (shortcut.shiftKey ?? false);
   const modifiers = shortcut.mod
     ? event.ctrlKey !== event.metaKey

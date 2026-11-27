@@ -61,6 +61,13 @@ describe("shortcutKeys", () => {
 
 const press = (init: KeyboardEventInit) => new KeyboardEvent("keydown", init);
 
+describe("matchesShortcut: a keydown without a key", () => {
+  it("matches nothing, as the plain Event Chrome's autofill dispatches as keydown", () => {
+    expect(matchesShortcut(new Event("keydown") as KeyboardEvent, { key: "k" })).toBe(false);
+    expect(matchesShortcut(new Event("keydown") as KeyboardEvent, { key: "/" })).toBe(false);
+  });
+});
+
 describe("matchesShortcut: Shift", () => {
   it("fires a symbol key whatever the Shift state, as on a layout where the symbol needs Shift", () => {
     expect(matchesShortcut(press({ key: "/", shiftKey: true, code: "Digit7" }), { key: "/" })).toBe(true);
