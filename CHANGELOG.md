@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- **shell:** the quick search palette paints above its scrim again. The dialog stack set the panel to `z-index: 9000` while the scrim, a separate `<body>` child, kept `z-9999`, so the scrim dimmed the palette; both now sit in one wrapper the stack raises, as `AlertDialog` does.
+
 ## 0.23.2 — 2026-11-27
 
 ### Fixed

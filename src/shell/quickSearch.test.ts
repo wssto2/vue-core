@@ -51,6 +51,16 @@ describe("quickSearch", () => {
     expect(palette()).not.toBeNull();
   });
 
+  it("paints the scrim under the panel: both sit in the one body child the dialog stack raises", async () => {
+    await start();
+    await ctrlK();
+    await settle();
+
+    const root = [...document.body.children].find((child) => child.contains(palette()));
+    expect(root?.querySelector(".bg-scrim")).not.toBeNull();
+    expect((root as HTMLElement).style.zIndex).not.toBe("");
+  });
+
   it("searches after a pause, with the trimmed text, and marks the matched words", async () => {
     const { search } = await start();
     await ctrlK();

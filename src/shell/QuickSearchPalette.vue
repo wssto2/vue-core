@@ -167,14 +167,16 @@ const modKey = computed(() => shortcutKeys({ key: "k", mod: true })[0]);
 
 <template>
   <Teleport to="body">
+    <!-- One body child: the dialog stack's z-index then covers the scrim and the panel together. -->
+    <div class="relative">
     <transition enter-active-class="transition-opacity duration-motion-normal ease-motion-standard" enter-from-class="opacity-0"
       leave-active-class="transition-opacity duration-motion-fast ease-motion-standard" leave-to-class="opacity-0">
-      <div v-if="isOpen" class="fixed inset-0 z-9999 bg-scrim" aria-hidden="true" @click="dismiss()"></div>
+      <div v-if="isOpen" class="fixed inset-0 bg-scrim" aria-hidden="true" @click="dismiss()"></div>
     </transition>
     <transition enter-active-class="transition duration-motion-sheet ease-motion-sheet" enter-from-class="opacity-0 -translate-y-2 scale-98"
       leave-active-class="transition duration-motion-fast ease-motion-standard" leave-to-class="opacity-0 scale-98">
       <div v-if="isOpen" ref="panel" role="dialog" aria-modal="true" :aria-label="t('core.shell.search.title')" tabindex="-1"
-        class="fixed inset-x-0 top-0 z-9999 mx-auto flex h-dvh w-full flex-col overflow-hidden bg-surface-overlay text-content-strong shadow-dialog outline-none md:top-[12vh] md:h-auto md:max-h-[72vh] md:max-w-[40rem] md:rounded-dialog"
+        class="fixed inset-x-0 top-0 mx-auto flex h-dvh w-full flex-col overflow-hidden bg-surface-overlay text-content-strong shadow-dialog outline-none md:top-[12vh] md:h-auto md:max-h-[72vh] md:max-w-[40rem] md:rounded-dialog"
         data-test="quick-search" @keydown="onKeydown">
         <div class="flex items-center gap-3 border-b border-border-separator px-4 py-3 pt-[max(0.75rem,var(--app-safe-top))] md:px-5 md:py-4">
           <Icon name="search" :size="20" class="shrink-0 text-content-muted" />
@@ -236,5 +238,6 @@ const modKey = computed(() => shortcutKeys({ key: "k", mod: true })[0]);
         </div>
       </div>
     </transition>
+    </div>
   </Teleport>
 </template>
