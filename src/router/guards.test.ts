@@ -197,14 +197,14 @@ describe("prepare, title and progress", () => {
     expect([progress.start.mock.calls.length, progress.done.mock.calls.length]).toEqual([3, 3]);
   });
 
-  it("a router error is reported", async () => {
+  it("a router error is reported with where the navigation was going", async () => {
     const onError = vi.fn();
     const { router } = setup(null, { onError });
     router.addRoute({ name: "broken", path: "/broken", meta: { public: true }, component: () => Promise.reject(new Error("chunk failed")) });
 
     await router.push("/broken").catch(() => {});
 
-    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ message: "chunk failed" }));
+    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ message: "chunk failed" }), expect.objectContaining({ path: "/broken" }));
   });
 });
 

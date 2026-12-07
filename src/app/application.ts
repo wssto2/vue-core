@@ -20,6 +20,7 @@ import { installPlatform, platformKey, type Platform, type SessionSnapshot } fro
 import { AppRouterView, createRouteAccess, routeAccessKey } from "../router/access";
 import { createAppHistory } from "../router/history";
 import { installRouterGuards } from "../router/guards";
+import { newVersionReloader } from "./newVersion";
 import type { NavigationCatalogue } from "../router/navigation";
 import { bindNavigation, createNavigation, navigationKey } from "../router/navigation";
 import NoAccess from "../router/NoAccess.vue";
@@ -257,8 +258,11 @@ export function createApplication(options: ApplicationOptions): Application {
   });
 
   const namespaces = [...features.flatMap((feature) => feature.messages), ...(options.messages ?? [])];
-  const report = (value: Omit<ApplicationErrorReport, "route">) =>
+  const reloadForNewVersion = newVersionReloader(window);
+  const report = (value: Omit<ApplicationErrorReport, "route">, href?: string) => {
+    if (reloadForNewVersion(value.error, href)) return;
     (options.onError ?? defaultOnError)({ ...value, route: router.currentRoute.value.matched.length > 0 ? router.currentRoute.value.fullPath : null });
+  };
   const reportHandled: ApplicationEnvironment["report"] = (error, reportOptions) => report({ source: "handled", error, detail: reportOptions?.detail });
   const messages = createMessageRuntime({
     target: composer,
@@ -428,7 +432,7 @@ export function createApplication(options: ApplicationOptions): Application {
         prepare,
         afterNavigation: applyTitle,
         progress: options.router?.progress ?? shell?.progress,
-        onError: (error) => report({ source: "router", error }),
+        onError: (error, to) => report({ source: "router", error }, to ? router.resolve(to).href : undefined),
       }),
     );
 

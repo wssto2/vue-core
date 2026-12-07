@@ -24,8 +24,8 @@ export interface RouterGuardOptions {
    * A session that ends any other way still goes to the login page.
    */
   holdExpired?: boolean;
-  /** A failure of the session check or of the router (a lazy view that did not load). */
-  onError?: (error: unknown) => void;
+  /** A failure of the session check or of the router (a lazy view that did not load: `to` is where it was going). */
+  onError?: (error: unknown, to?: RouteLocationNormalized) => void;
 }
 
 const QUERY = "redirect";
@@ -106,9 +106,9 @@ export function installRouterGuards(options: RouterGuardOptions): () => void {
     if (!failure) options.afterNavigation?.(to);
   });
 
-  const removeError = router.onError((error) => {
+  const removeError = router.onError((error, to) => {
     done();
-    options.onError?.(error);
+    options.onError?.(error, to);
   });
 
   // A session that ends under an open protected page.

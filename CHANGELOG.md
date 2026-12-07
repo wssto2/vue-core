@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- **app:** a tab opened before a deploy no longer fails on the screens it had not loaded yet. When a code-split chunk the deploy replaced fails to import ("Failed to fetch dynamically imported module" and the Firefox, Safari and Vite CSS forms), the application reloads once, to where the navigation was going when the router failed, and reports nothing; the other chunks of the same click are skipped. A second failure within 10 seconds of that reload is reported to `onError` as before, so a real outage still shows and nothing loops. `RouterGuardOptions.onError` gets the navigation's target as a second argument.
+
 ## 0.23.3 — 2026-12-02
 
 ### Fixed
