@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor } from "@testing-library/vue";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { Application } from "../../app";
 import { settle } from "../../testing";
 import { callsTo, dataOf, refusal, stopApplications } from "../testing";
 import { ACCOUNT_MANAGE, ACCOUNT_VIEW, account, choose, offered, person, startAccounts } from "./testing";
@@ -23,6 +24,10 @@ async function openNew(options: Partial<Parameters<typeof startAccounts>[0]> = {
 }
 const body = (calls: Parameters<typeof callsTo>[0], method: string, path: string) => JSON.parse(String(callsTo(calls, method, path)[0]!.init.body));
 const fillName = (value: string) => fireEvent.update(screen.getByLabelText(/^Name/), value);
+// Saving opens the new account's page, a lazily loaded route: a test that stops before it lands disposes the
+// application while the import is in flight, and under load vue-router then fails on the late module.
+const landsOnRecord = (application: Application) =>
+  waitFor(() => expect(application.router.currentRoute.value.name).toBe("serviceaccounts.record"));
 const save = async () => {
   await fireEvent.click(screen.getByRole("button", { name: "Save" }));
   await settle();
@@ -54,17 +59,18 @@ describe("a new service account", () => {
   });
 
   it("makes the organization's account with no tenant, and sends the attempt's idempotency key", async () => {
-    const { calls } = await openNew({ answers: { ...answers, "POST /v1/iam/service-accounts": dataOf(account({ id: 40, tenant: null })), "GET /v1/iam/service-accounts/40": dataOf(account({ id: 40, tenant: null })) } });
+    const { calls, application } = await openNew({ answers: { ...answers, "POST /v1/iam/service-accounts": dataOf(account({ id: 40, tenant: null })), "GET /v1/iam/service-accounts/40": dataOf(account({ id: 40, tenant: null })) } });
     await fillName("  For all  ");
     await choose(/Responsible person/, "Ivan Horvat");
     await save();
     await waitFor(() => expect(callsTo(calls, "POST", "/v1/iam/service-accounts")).toHaveLength(1));
     expect(body(calls, "POST", "/v1/iam/service-accounts")).toEqual({ name: "For all", description: "", tenant_id: null, owner_id: 4 });
     expect(new Headers(callsTo(calls, "POST", "/v1/iam/service-accounts")[0]!.init.headers).get("Idempotency-Key")).toBeTruthy();
+    await landsOnRecord(application);
   });
 
   it("makes a tenant's account with that tenant", async () => {
-    const { calls } = await openNew({ answers: { ...answers, "POST /v1/iam/service-accounts": dataOf(account({ id: 40 })), "GET /v1/iam/service-accounts/40": dataOf(account({ id: 40 })) } });
+    const { calls, application } = await openNew({ answers: { ...answers, "POST /v1/iam/service-accounts": dataOf(account({ id: 40 })), "GET /v1/iam/service-accounts/40": dataOf(account({ id: 40 })) } });
     await fillName("DMS");
     await fireEvent.update(screen.getByLabelText(/Description/), "Stock");
     await choose(/Dealer/, "Auto Split");
@@ -72,6 +78,7 @@ describe("a new service account", () => {
     await save();
     await waitFor(() => expect(callsTo(calls, "POST", "/v1/iam/service-accounts")).toHaveLength(1));
     expect(body(calls, "POST", "/v1/iam/service-accounts")).toEqual({ name: "DMS", description: "Stock", tenant_id: 2, owner_id: 4 });
+    await landsOnRecord(application);
   });
 
   it("holds an administrator of one tenant to a tenant: no organization choice, and one is required", async () => {
