@@ -91,6 +91,9 @@ const headerClass = (column: Column<Row>) => ["text-nowrap px-4 pt-2.5 pb-2 text
 const ALIGN = { start: "text-left", center: "text-center", end: "text-right" } as const;
 const cellClass = (column: Column<Row>) => [...visibility(column), ALIGN[column.align ?? "start"]];
 // width 100% + max-width 0 + min-width: the column is the table's remainder, and its content cannot raise the column's minimum.
+const hasFlexColumn = computed(() => props.columns.some((column) => column.minWidth));
+// Beside such a column the others keep their `width` as a floor (an auto layout would squeeze them down to their content).
+const headerStyle = (column: Column<Row>) => ({ width: column.width ? `${column.width}px` : undefined, minWidth: hasFlexColumn.value && column.width ? `${column.width}px` : undefined, textAlign: column.align ?? "start" });
 const cellStyle = (column: Column<Row>) => (column.minWidth ? { width: "100%", maxWidth: "0", minWidth: `${column.minWidth}px` } : undefined);
 const JUSTIFY = { start: "justify-start", center: "justify-center", end: "justify-end" } as const;
 
@@ -267,7 +270,7 @@ const showEmpty = computed(() => props.display === "empty" || props.display === 
       <table class="collection-grid w-full" :class="{ condensed: props.density === 'condensed' }" :role="picking ? 'presentation' : undefined">
         <thead class="border-b border-border-separator">
           <tr>
-            <th v-for="column in props.columns" :key="String(column.key)" scope="col" :class="headerClass(column)" :style="{ width: column.width ? `${column.width}px` : undefined, textAlign: column.align ?? 'start' }" :aria-sort="ariaSort(column)">
+            <th v-for="column in props.columns" :key="String(column.key)" scope="col" :class="headerClass(column)" :style="headerStyle(column)" :aria-sort="ariaSort(column)">
               <!-- Header content lines up with the cells below it. The sort arrow shows on hover and on the sorted column only. -->
               <div class="flex" :class="JUSTIFY[column.align ?? 'start']">
                 <button v-if="column.sort !== undefined" type="button" class="group inline-flex cursor-pointer items-center gap-1 rounded-sm transition-colors hover:text-content-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus"

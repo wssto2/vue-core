@@ -111,6 +111,8 @@ describe("DataTable", () => {
     expect(cell.style.maxWidth).toBe("0");
     expect(cell.style.minWidth).toBe("224px");
     expect(document.querySelectorAll("[data-test='collection-row'] td")[1]!.getAttribute("style")).toBeNull();
+    // beside it the other columns keep their width as a floor
+    expect(screen.getAllByRole("columnheader")[1]!.style.minWidth).toBe("100px");
   });
 
   it("a cell slot replaces the column's rendering and receives the item, the value and compact", async () => {

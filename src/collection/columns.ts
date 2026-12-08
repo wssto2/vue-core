@@ -67,7 +67,7 @@ interface ColumnCommon<Row, Sort extends string> {
   width?: number;
   /**
    * Pixels. The column takes the room the other columns leave, never less than this, and its cell truncates (a long
-   * title never widens the table). Give it to the one column whose content is long, so the columns after it stay in view.
+   * title never widens the table). Give it to the one column whose content is long, so the columns after it stay in view; they keep their `width` as a floor.
    */
   minWidth?: number;
   align?: "start" | "center" | "end";
