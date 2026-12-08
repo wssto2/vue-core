@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.23.5 — 2026-12-08
 
 ### Fixed
 - **access:** the role editor offers only what its user may give. A permission the user does not hold (a System one, for instance), or one whose requirements they lack, is off and disabled with a hint saying why, and *Turn on all* skips it; a *whose* wider than the user holds is disabled. A permission the role already has stays switchable off. go-core's `CanSaveRole` still decides: it also compares attribute constraints and one clause at a time, which the browser does not know.
