@@ -65,6 +65,11 @@ interface ColumnCommon<Row, Sort extends string> {
   sort?: Sort;
   /** Pixels. */
   width?: number;
+  /**
+   * Pixels. The column takes the room the other columns leave, never less than this, and its cell truncates (a long
+   * title never widens the table). Give it to the one column whose content is long, so the columns after it stay in view.
+   */
+  minWidth?: number;
   align?: "start" | "center" | "end";
   /** Left out of the table below this width, so a list with many columns keeps its status and actions on screen. */
   hideBelow?: "md" | "xl" | "2xl";

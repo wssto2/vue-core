@@ -104,6 +104,15 @@ describe("DataTable", () => {
     expect(headers[3]!.className).toContain("hidden md:table-cell");
   });
 
+  it("a column with minWidth takes the remaining room and cannot be widened by its content", async () => {
+    await mountTable({ cols: [{ key: "name", label: "Order", minWidth: 224 }, { key: "total", label: "Total", width: 100 }] });
+    const cell = document.querySelector<HTMLElement>("[data-test='collection-row'] td")!;
+    expect(cell.style.width).toBe("100%");
+    expect(cell.style.maxWidth).toBe("0");
+    expect(cell.style.minWidth).toBe("224px");
+    expect(document.querySelectorAll("[data-test='collection-row'] td")[1]!.getAttribute("style")).toBeNull();
+  });
+
   it("a cell slot replaces the column's rendering and receives the item, the value and compact", async () => {
     await mountTable({
       slots: { "cell-status": ({ item, compact }) => h("b", { "data-test": "status" }, `${item.status}:${String(compact)}`) },

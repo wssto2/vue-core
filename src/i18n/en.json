@@ -1412,6 +1412,10 @@
       "tomorrow_at": "tomorrow at {time}",
       "date_at": "{date} at {time}"
     },
+    "clamped_text": {
+      "more": "Show all",
+      "label": "Full text"
+    },
     "diff": {
       "label": "Changes",
       "added": "added",

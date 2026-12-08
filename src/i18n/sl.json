@@ -1412,6 +1412,10 @@
       "tomorrow_at": "jutri ob {time}",
       "date_at": "{date} ob {time}"
     },
+    "clamped_text": {
+      "more": "Pokaži vse",
+      "label": "Celotno besedilo"
+    },
     "diff": {
       "label": "Spremembe",
       "added": "dodano",

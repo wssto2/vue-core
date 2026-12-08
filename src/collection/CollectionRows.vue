@@ -90,6 +90,8 @@ const visibility = (column: Column<Row>) => (column.hideBelow ? [HIDE_BELOW[colu
 const headerClass = (column: Column<Row>) => ["text-nowrap px-4 pt-2.5 pb-2 text-footnote font-normal text-content-muted", ...visibility(column)];
 const ALIGN = { start: "text-left", center: "text-center", end: "text-right" } as const;
 const cellClass = (column: Column<Row>) => [...visibility(column), ALIGN[column.align ?? "start"]];
+// width 100% + max-width 0 + min-width: the column is the table's remainder, and its content cannot raise the column's minimum.
+const cellStyle = (column: Column<Row>) => (column.minWidth ? { width: "100%", maxWidth: "0", minWidth: `${column.minWidth}px` } : undefined);
 const JUSTIFY = { start: "justify-start", center: "justify-center", end: "justify-end" } as const;
 
 // --- rows and their actions ---------------------------------------------------------------
@@ -304,7 +306,7 @@ const showEmpty = computed(() => props.display === "empty" || props.display === 
               :class="[props.link(item) ? 'cursor-pointer' : undefined, picking ? PICK_ROW : undefined, props.rowClass?.(item)]" :style="[props.rowHeight ? { height: `${props.rowHeight}px` } : {}, rowIn(index)]"
               @click.capture="interactions.onClickCapture" @click="interactions.onClick($event, item)" @contextmenu="interactions.onContextMenu($event, item)"
               @pointerdown="interactions.onPointerDown($event, item)">
-              <td v-for="(column, columnIndex) in props.columns" :key="String(column.key)" :class="cellClass(column)">
+              <td v-for="(column, columnIndex) in props.columns" :key="String(column.key)" :class="cellClass(column)" :style="cellStyle(column)">
                 <!-- @vue-ignore -->
                 <slot :name="slotName(column)" :item="item" :value="cellValue(item, column)" :compact="false" :to="props.link(item)">
                   <CollectionCell :column="column" :item="item" :compact="false" :to="props.link(item)" :search="props.search">

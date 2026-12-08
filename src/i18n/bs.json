@@ -1412,6 +1412,10 @@
       "tomorrow_at": "sutra u {time}",
       "date_at": "{date} u {time}"
     },
+    "clamped_text": {
+      "more": "Prikaži sve",
+      "label": "Cijeli tekst"
+    },
     "diff": {
       "label": "Promjene",
       "added": "dodano",
