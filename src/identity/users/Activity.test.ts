@@ -160,6 +160,32 @@ describe("how a row reads", () => {
     expect(fields.textContent).not.toContain("+");
   });
 
+  it("leaves out the fields the application names null and reads date values as dates", async () => {
+    const list = [
+      row(1, {
+        fields: ["due", "UpdatedAt", "note", "Audit"],
+        values: [
+          { field: "due", before: "2026-12-01", after: "2026-12-08T09:30:00Z" },
+          { field: "UpdatedAt", before: "2026-12-01T08:00:00Z", after: "2026-12-08T09:30:00Z" },
+        ],
+      }),
+    ];
+    const { target } = await startScreen({
+      permissions: FULL,
+      location: "/users/2/activity",
+      answers: { "GET /v1/iam/users/2": dataOf(person), "GET /v1/iam/users/2/sessions": dataOf({ sessions: [] }), ...answer(list) },
+      users: { activityFields: (_type, field) => (["UpdatedAt", "Audit"].includes(field) ? null : undefined) },
+    });
+    const fields = await waitFor(() => target.querySelector("[data-activity-fields]")!);
+    const text = fields.textContent ?? "";
+    expect(text).not.toContain("UpdatedAt");
+    expect(text).not.toContain("Audit");
+    expect(text).not.toContain(",  ");
+    expect(text).toContain("Changed: note");
+    expect(text).not.toContain("2026-12-01");
+    expect(text).not.toContain("T09:30");
+  });
+
   it("folds a long list of fields after three and opens it on request", async () => {
     const list = [row(1, { fields: ["a", "b", "c", "d", "e"] })];
     const { target } = await open(FULL, answer(list));

@@ -45,5 +45,8 @@ export interface ActivityWords {
  */
 export type ActivityWordsFn = (row: ActivityRow, t: Translate) => ActivityWords | null | undefined;
 
-/** The name of a field of a record type ("phone" → "Telephone"), already translated; nothing keeps the field as the server wrote it. */
-export type ActivityFieldFn = (recordType: string, field: string) => string | undefined;
+/**
+ * The name of a field of a record type ("phone" → "Telephone"), already translated; `undefined` keeps the field as the server
+ * wrote it, `null` leaves it out (bookkeeping such as an "updated at" stamp).
+ */
+export type ActivityFieldFn = (recordType: string, field: string) => string | null | undefined;

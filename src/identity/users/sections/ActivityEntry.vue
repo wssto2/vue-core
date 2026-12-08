@@ -61,11 +61,33 @@ const record = computed(() => {
   return { text: title ? `${name} · ${title}` : `${name} #${id}`, to };
 });
 
-const fieldName = (field: string) => activityFields?.(props.row.record_type, field) ?? field;
+// A field the application names null is bookkeeping and left out; one it does not name reads as the server wrote it.
+const fieldName = (field: string) => {
+  const named = activityFields?.(props.row.record_type, field);
+  return named === undefined ? field : named;
+};
+// A value that is a date ("2026-12-08", "2026-12-08T11:06:00Z") reads as one; anything else as the server wrote it.
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const ISO_DATE_TIME = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?$/;
+const valueText = (value: string) => {
+  if (ISO_DATE.test(value)) return format.date(value);
+  if (ISO_DATE_TIME.test(value)) return /[T ]00:00(:00(\.0+)?)?(Z|[+-]00:?00)?$/.test(value) ? format.date(value) : format.dateTime(value);
+  return value || "—";
+};
 const LIMIT = 3;
 const showAll = ref(false);
-const diffs = computed(() => props.row.values.map((value) => t("core.users.changes.diff", { field: fieldName(value.field), before: value.before || "—", after: value.after || "—" })));
-const names = computed(() => props.row.fields.filter((field) => !props.row.values.some((value) => value.field === field)).map(fieldName));
+const diffs = computed(() =>
+  props.row.values.flatMap((value) => {
+    const field = fieldName(value.field);
+    return field === null ? [] : [t("core.users.changes.diff", { field, before: valueText(value.before), after: valueText(value.after) })];
+  }),
+);
+const names = computed(() =>
+  props.row.fields
+    .filter((field) => !props.row.values.some((value) => value.field === field))
+    .map(fieldName)
+    .filter((name): name is string => name !== null),
+);
 const hidden = computed(() => Math.max(0, diffs.value.length - LIMIT) + Math.max(0, names.value.length - LIMIT));
 const shown = computed(() => (showAll.value ? { diffs: diffs.value, names: names.value } : { diffs: diffs.value.slice(0, LIMIT), names: names.value.slice(0, LIMIT) }));
 
