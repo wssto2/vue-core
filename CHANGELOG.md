@@ -2,6 +2,9 @@
 
 ## 0.25.0 — 2026-12-08
 
+### Fixed
+- **notifications:** the app icon's badge follows the unread count wherever the inbox changes it (the stream, mark read, mark all read, a refetch): `navigator.setAppBadge(n)` above zero, `clearAppBadge()` at zero, nothing where the API is missing, a rejected call ignored. Only the push worker set it before, so it stayed stale after reading in the app.
+
 ### Added
 - **content:** `ClampedText`: a text cut to `lines` (two by default) that measures itself and, only when something is cut off, shows a link ("Show all") that opens the whole text in a popover; the `heading` slot is the popover's header, `preview` the text shown in the clamp (the message between quotes), `linkOnly` + `linkIcon` + `more` render just the link for a narrow layout. The strings are `core.clamped_text.more` and `.label` in the five locales.
 - **collection:** `Column.minWidth` (pixels): the column takes the room the other columns leave, never less than this, and its cell truncates, so a long title no longer widens the table and pushes the actions off screen. Columns without it are unchanged.

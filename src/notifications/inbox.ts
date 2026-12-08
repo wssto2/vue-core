@@ -70,10 +70,17 @@ export function createInbox(options: InboxOptions): Inbox {
 
   const stamp = () => now().toISOString();
 
+  // The app icon's badge follows the count wherever it changes, so it is not stale after reading in the app (the push worker sets it too).
+  function setCount(count: number): void {
+    unreadCount.value = count;
+    if (typeof navigator === "undefined" || !navigator.setAppBadge || !navigator.clearAppBadge) return;
+    (count > 0 ? navigator.setAppBadge(count) : navigator.clearAppBadge()).catch(() => undefined);
+  }
+
   async function refreshUnread(): Promise<void> {
     try {
       const { data } = await http.request(notificationRoutes.unread, undefined, { signal });
-      if (!signal.aborted) unreadCount.value = data.unread_count;
+      if (!signal.aborted) setCount(data.unread_count);
     } catch {
       // the stream's opening count corrects it when the connection is back
     }
@@ -114,10 +121,10 @@ export function createInbox(options: InboxOptions): Inbox {
   async function markRead(item: Pick<Item, "id" | "read_at">): Promise<void> {
     if (item.read_at !== null || items.value.find((known) => known.id === item.id)?.read_at) return;
     items.value = markedRead(items.value, item.id, stamp());
-    unreadCount.value = Math.max(0, unreadCount.value - 1);
+    setCount(Math.max(0, unreadCount.value - 1));
     try {
       const { data } = await http.request(notificationRoutes.read, { id: item.id }, { signal });
-      if (!signal.aborted) unreadCount.value = data.unread_count;
+      if (!signal.aborted) setCount(data.unread_count);
     } catch {
       if (signal.aborted) return;
       items.value = items.value.map((known) => (known.id === item.id ? { ...known, read_at: null } : known));
@@ -130,10 +137,10 @@ export function createInbox(options: InboxOptions): Inbox {
     if (upTo === 0) return; // nothing seen: the server would have nothing to stop at
     const changed = new Set(items.value.filter((item) => item.read_at === null && item.id <= upTo).map((item) => item.id));
     items.value = markedReadUpTo(items.value, upTo, stamp());
-    unreadCount.value = Math.max(0, unreadCount.value - changed.size);
+    setCount(Math.max(0, unreadCount.value - changed.size));
     try {
       const { data } = await http.request(notificationRoutes.readAll, { up_to_id: upTo }, { signal });
-      if (!signal.aborted) unreadCount.value = data.unread_count;
+      if (!signal.aborted) setCount(data.unread_count);
     } catch {
       if (signal.aborted) return;
       items.value = items.value.map((item) => (changed.has(item.id) ? { ...item, read_at: null } : item));
@@ -172,7 +179,7 @@ export function createInbox(options: InboxOptions): Inbox {
           heard = true;
           const next = applyStreamEvent({ items: items.value, unreadCount: unreadCount.value }, event, stamp());
           items.value = next.items;
-          unreadCount.value = next.unreadCount;
+          setCount(next.unreadCount);
         },
       });
       if (signal.aborted) return;

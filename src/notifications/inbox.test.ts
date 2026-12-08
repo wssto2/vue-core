@@ -298,3 +298,42 @@ describe("parseStreamMessage", () => {
     expect(parseStreamMessage('data: {"type":"other","unread_count":2}')).toBeNull();
   });
 });
+
+describe("the app badge", () => {
+  const badge = { setAppBadge: vi.fn(() => Promise.resolve()), clearAppBadge: vi.fn(() => Promise.resolve()) };
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.clearAllMocks();
+  });
+
+  it("is set to the count when there is one and cleared at zero, as the stream and the reading change it", async () => {
+    vi.stubGlobal("navigator", { ...badge });
+    const { inbox, connections } = setup({ "GET /v1/notifications": page([item(2), item(1)]), "POST /v1/notifications/read": count(0) });
+    await inbox.load();
+    await flush();
+    connections[0]?.send({ type: "unread", unread_count: 3 });
+    await flush();
+    expect(badge.setAppBadge).toHaveBeenLastCalledWith(3);
+    await inbox.markAllRead();
+    await flush();
+    expect(badge.clearAppBadge).toHaveBeenCalled();
+  });
+
+  it("does nothing without the API and ignores a rejected call", async () => {
+    vi.stubGlobal("navigator", {});
+    const first = setup({ "GET /v1/notifications": page([item(1)]) });
+    await first.inbox.load();
+    await flush();
+    first.connections[0]?.send({ type: "unread", unread_count: 2 });
+    await flush();
+    expect(first.inbox.unreadCount.value).toBe(2);
+
+    vi.stubGlobal("navigator", { setAppBadge: () => Promise.reject(new Error("no")), clearAppBadge: () => Promise.reject(new Error("no")) });
+    const second = setup({ "GET /v1/notifications": page([item(1)]) });
+    await second.inbox.load();
+    await flush();
+    second.connections[0]?.send({ type: "unread", unread_count: 2 });
+    await flush();
+    expect(second.inbox.unreadCount.value).toBe(2);
+  });
+});
