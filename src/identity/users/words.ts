@@ -1,4 +1,5 @@
 import type { RouteLocationRaw } from "vue-router";
+import type { ActivityRow } from "../../modules/identity/entities";
 import type { OpenChangeRow } from "./ext";
 
 /** Where the Activity section sends a record the application knows: its name (an i18n key) and, when it has a page, the link. */
@@ -28,3 +29,21 @@ export type Translate = (key: string, named?: Record<string, unknown>) => string
  * `undefined` for a row the library already words well. Used by `usersFeature({ changeWords })`.
  */
 export type ChangeWordsFn = (row: OpenChangeRow, t: Translate) => ChangeWords | undefined;
+
+/** What the application says about one row of the Activity section; the library words the rest (the record, the fields, the time). */
+export interface ActivityWords {
+  /** The sentence ("Sent an order to the supplier"), already translated; a group (`row.count > 1`) is worded with its count. */
+  readonly sentence: string;
+  /** Details next to the record ("Customer: Ivan Horvat"), text or a link. */
+  readonly details?: readonly ChangeDetail[];
+}
+
+/**
+ * The application's wording for an activity row (a single record, or a group of the same action in one minute): asked for
+ * every row; return nothing for a row the library words well (created, changed, deleted, print, download, export).
+ * Used by `usersFeature({ activityWords })`.
+ */
+export type ActivityWordsFn = (row: ActivityRow, t: Translate) => ActivityWords | null | undefined;
+
+/** The name of a field of a record type ("phone" → "Telephone"), already translated; nothing keeps the field as the server wrote it. */
+export type ActivityFieldFn = (recordType: string, field: string) => string | undefined;

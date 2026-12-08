@@ -75,6 +75,14 @@ export const withChangeWords = usersFeature({
   },
 });
 
+// The application's sentence for an Activity row, and the names of the fields it lists ("Phone: 1 → 2").
+// Return nothing for what the library words well (created, changed, deleted, print.*, download.*, export.*); a group
+// (`row.count > 1`) is the same action on one kind of record within a minute and is worded with its count.
+export const withActivityWords = usersFeature({
+  activityWords: (row, t) => (row.action === "advance_phase" ? { sentence: row.count > 1 ? t("activity.advanced_many", { count: row.count }) : t("activity.advanced") } : null),
+  activityFields: (recordType, field) => (recordType === "leads" && field === "phone" ? "Telephone" : undefined),
+});
+
 // A whole screen swapped for the application's own. This details section reads the person (with the `ext` the server's
 // user extension wrote) and the actions the record page offers; the list, the New user dialog and the Deactivate dialog
 // are swapped the same way (the contract of each is on `UsersReplace`).

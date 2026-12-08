@@ -935,10 +935,26 @@
           "created": "Ustvarila zapis",
           "changed": "Spremenila zapis",
           "deleted": "Izbrisala zapis",
-          "other": "Naredila nekaj z zapisom"
+          "other": "Naredila nekaj z zapisom",
+          "print": "Natisnila dokument",
+          "download": "Prenesla dokument",
+          "export": "Izvozila podatke"
         },
         "signed_in_as": "Prijava kot · {name}",
-        "signed_in_as_other": "Prijava kot, nekdo drug"
+        "signed_in_as_other": "Prijava kot, nekdo drug",
+        "groups": {
+          "created": "Ustvarila {count} zapisov | Ustvarila {count} zapis | Ustvarila {count} zapisa | Ustvarila {count} zapise | Ustvarila {count} zapisov",
+          "changed": "Spremenila {count} zapisov | Spremenila {count} zapis | Spremenila {count} zapisa | Spremenila {count} zapise | Spremenila {count} zapisov",
+          "deleted": "Izbrisala {count} zapisov | Izbrisala {count} zapis | Izbrisala {count} zapisa | Izbrisala {count} zapise | Izbrisala {count} zapisov",
+          "print": "Natisnila {count} dokumentov | Natisnila {count} dokument | Natisnila {count} dokumenta | Natisnila {count} dokumente | Natisnila {count} dokumentov",
+          "download": "Prenesla {count} dokumentov | Prenesla {count} dokument | Prenesla {count} dokumenta | Prenesla {count} dokumente | Prenesla {count} dokumentov",
+          "export": "Izvozila podatke {count}-krat"
+        },
+        "changed_fields": "Spremenjeno: {fields}",
+        "fewer": "Manj",
+        "group_show": "Pokaži posamično",
+        "group_hide": "Skrij",
+        "group_more": "Pokaži več"
       }
     },
     "serviceaccounts": {

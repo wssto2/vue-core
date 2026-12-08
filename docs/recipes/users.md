@@ -131,6 +131,14 @@ export const withChangeWords = usersFeature({
   },
 });
 
+// The application's sentence for an Activity row, and the names of the fields it lists ("Phone: 1 → 2").
+// Return nothing for what the library words well (created, changed, deleted, print.*, download.*, export.*); a group
+// (`row.count > 1`) is the same action on one kind of record within a minute and is worded with its count.
+export const withActivityWords = usersFeature({
+  activityWords: (row, t) => (row.action === "advance_phase" ? { sentence: row.count > 1 ? t("activity.advanced_many", { count: row.count }) : t("activity.advanced") } : null),
+  activityFields: (recordType, field) => (recordType === "leads" && field === "phone" ? "Telephone" : undefined),
+});
+
 // A whole screen swapped for the application's own. This details section reads the person (with the `ext` the server's
 // user extension wrote) and the actions the record page offers; the list, the New user dialog and the Deactivate dialog
 // are swapped the same way (the contract of each is on `UsersReplace`).
@@ -151,6 +159,9 @@ export const withReplacements = usersFeature({ replace: { general: Details } });
 - `activityAreas` names the application's areas of the Activity section: the area key the server's audit records (`crm`) and the i18n key of its name; `all`, `identity` and `other` are the library's, and an area without a name reads as "Other".
 - `activityRecords` names the kinds of record the Activity section lists (`record_type` from the server): an i18n key and, when the record has a page, a link. Any other type reads as the server wrote it (`invoices #9`).
 - `changeWords(row, t)` words a change for the Changes section: asked for every row with its `ext`, it returns a `sentence` and `details` (text, or `{ text, to }` for a link), or nothing for a row the library words well. An action without a sentence of its own reads as "Account changed" until you give it one.
+- `activityWords(row, t)` words a row of the Activity section: asked for every row (a single record, or a group with `count > 1`), it returns a `sentence` and `details`, or `null` for a row the library words well: created / changed / deleted by `kind`, and `print.*`, `download.*`, `export.*` actions ("Printed a document"). The record reads as its type and `title` ("Customer · Ivan Horvat"), linked when `activityRecords` gives a page; the changed fields follow under it (`Phone: 1 → 2` for the values the application allowed, a list of names for the rest, folded after three).
+- `activityFields(recordType, field)` names a field in that list; nothing keeps it as the server wrote it.
+- A group (the same action on one kind of record within a minute) is one line with its count and a disclosure that lists its rows, paged.
 - `collection` is the one definition of the people list that the list page and the record's previous / next both use (default: the library's `userList`). An application whose list filters by more than the library knows passes its own, the one its `replace.list` page uses with `useCollection`, so the record's pager keeps those filters.
 - `replace` swaps a whole screen (see below). `signInAs: false` leaves out "Sign in as"; otherwise `identityFeature()` must be installed too (it is checked at start-up).
 

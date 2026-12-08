@@ -935,10 +935,26 @@
           "created": "Izradila zapis",
           "changed": "Promijenila zapis",
           "deleted": "Obrisala zapis",
-          "other": "Napravila nešto sa zapisom"
+          "other": "Napravila nešto sa zapisom",
+          "print": "Ispisala dokument",
+          "download": "Preuzela dokument",
+          "export": "Izvezla podatke"
         },
         "signed_in_as": "Prijava kao · {name}",
-        "signed_in_as_other": "Prijava kao, netko drugi"
+        "signed_in_as_other": "Prijava kao, netko drugi",
+        "groups": {
+          "created": "Izradila {count} zapisa | Izradila {count} zapis | Izradila {count} zapisa | Izradila {count} zapisa | Izradila {count} zapisa",
+          "changed": "Promijenila {count} zapisa | Promijenila {count} zapis | Promijenila {count} zapisa | Promijenila {count} zapisa | Promijenila {count} zapisa",
+          "deleted": "Obrisala {count} zapisa | Obrisala {count} zapis | Obrisala {count} zapisa | Obrisala {count} zapisa | Obrisala {count} zapisa",
+          "print": "Ispisala {count} dokumenata | Ispisala {count} dokument | Ispisala {count} dokumenta | Ispisala {count} dokumenata | Ispisala {count} dokumenata",
+          "download": "Preuzela {count} dokumenata | Preuzela {count} dokument | Preuzela {count} dokumenta | Preuzela {count} dokumenata | Preuzela {count} dokumenata",
+          "export": "Izvezla podatke {count} puta"
+        },
+        "changed_fields": "Promijenjeno: {fields}",
+        "fewer": "Manje",
+        "group_show": "Prikaži pojedinačno",
+        "group_hide": "Sakrij",
+        "group_more": "Prikaži još"
       }
     },
     "serviceaccounts": {

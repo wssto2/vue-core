@@ -10,7 +10,7 @@ import type { UsersCollection } from "./list";
 import { withPersonSections, type PersonSection } from "./personSections";
 import type { UsersReplace } from "./replace";
 import { usersRoutes } from "./routes";
-import type { ActivityRecord, ChangeWordsFn } from "./words";
+import type { ActivityFieldFn, ActivityRecord, ActivityWordsFn, ChangeWordsFn } from "./words";
 
 /**
  * The users routes at the application's path, with the list and the details swapped when it replaced them, and the
@@ -58,6 +58,10 @@ export interface UsersFeatureOptions {
   activityRecords?: Readonly<Record<string, ActivityRecord>>;
   /** The application's wording for a change (sentence and details, with links), asked for every row of the Changes section with its `ext`; the library words what it returns nothing for. */
   changeWords?: ChangeWordsFn;
+  /** The application's sentence (and details) for a row of the Activity section, single or a group with its count; without it, or when it returns nothing, the library words created / changed / deleted and prints, downloads and exports. */
+  activityWords?: ActivityWordsFn;
+  /** The name of a field of a record type in the Activity section's "Phone: 1 → 2"; without it the field as the server wrote it. */
+  activityFields?: ActivityFieldFn;
 }
 
 /**
@@ -92,6 +96,8 @@ export function usersFeature(options: UsersFeatureOptions = {}): Feature {
       collection: options.collection,
       activityRecords: options.activityRecords ?? {},
       changeWords: options.changeWords,
+      activityWords: options.activityWords,
+      activityFields: options.activityFields,
     }),
     navigation: people && options.destination ? [{ destination: options.destination, to: usersRoutes.index, within: ["users.record"] }] : [],
     // The entry of the account menu; a shell without that menu leaves it out.

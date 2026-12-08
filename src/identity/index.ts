@@ -16,7 +16,7 @@ export type { BuiltInPersonSection, PersonSection } from "./users/personSections
 // What a replaced screen (`usersFeature({ replace })`) is given and reuses: the contract of each, the person it is about,
 // the context and the shared pieces of the built-in screens.
 export type { UsersReplace, NewUserDialogHandle, NewUserDialogEmits, DeactivateDialogProps, DeactivateDialogHandle, DeactivateDialogEmits } from "./users/replace";
-export type { ActivityRecord, ChangeDetail, ChangeWords, ChangeWordsFn, Translate } from "./users/words";
+export type { ActivityFieldFn, ActivityRecord, ActivityWords, ActivityWordsFn, ChangeDetail, ChangeWords, ChangeWordsFn, Translate } from "./users/words";
 export type { OpenChangeRow } from "./users/ext";
 export { PERSON, personActionsKey, usePersonActions, usePersonSessions } from "./users/person";
 export type { PersonActions } from "./users/person";

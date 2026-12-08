@@ -131,13 +131,15 @@ describe("usersFeature({ replace })", () => {
   });
 });
 
+const whole = { area: "crm", action: "update", kind: "changed", fields: [], values: [], title: "", count: 1, group: "", signed_in_as: null, first_at: "2026-10-02T09:15:00Z", created_at: "2026-10-02T09:15:00Z" };
+
 describe("usersFeature({ activityRecords, changeWords })", () => {
   const customerPage = defineFeature({ id: "customers", routes: [{ name: "customer", path: "/customers/:id", component: { render: () => null } }] });
 
   it("names and links the records the application knows, and leaves the others as the server wrote them", async () => {
     const rows = [
-      { id: 2, area: "crm", record_type: "customers", record_id: 7, action: "changed", signed_in_as: null, created_at: "2026-10-02T09:15:00Z" },
-      { id: 1, area: "crm", record_type: "invoices", record_id: 9, action: "created", signed_in_as: null, created_at: "2026-10-02T08:00:00Z" },
+      { ...whole, id: 2, record_type: "customers", record_id: 7, title: "Ivan Horvat" },
+      { ...whole, id: 1, record_type: "invoices", record_id: 9, action: "create", kind: "created" },
     ];
     const { target } = await startScreen({
       permissions: MANAGE,
@@ -148,7 +150,7 @@ describe("usersFeature({ activityRecords, changeWords })", () => {
       users: { activityRecords: { customers: { labelKey: "records.customer", to: (id) => ({ name: "customer", params: { id } }) } } },
     });
     const link = await waitFor(() => target.querySelector("[data-activity-link]") as HTMLAnchorElement);
-    expect(link.textContent).toBe("Customer #7");
+    expect(link.textContent).toBe("Customer · Ivan Horvat");
     expect(link.getAttribute("href")).toBe("/customers/7");
     const text = [...target.querySelectorAll("[data-activity-row]")].map((row) => row.textContent);
     expect(text[1]).toContain("invoices #9");

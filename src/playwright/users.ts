@@ -36,9 +36,10 @@ export const change = (id: number, action: ChangeRow["action"], overrides: Parti
   id, action, fields: [], before: {}, after: {}, actor: { id: 4, name: "Test Manager" }, created_at: ago(id * 90), ...overrides,
 });
 
-/** What a person did (`ActivityRow`). */
+/** What a person did (`ActivityRow`); the kind follows the action (`created`, `deleted`, any other is a change). */
 export const activity = (id: number, recordType: string, recordId: number, action: ActivityRow["action"], overrides: Partial<ActivityRow> = {}): ActivityRow => ({
-  id, area: "general", record_type: recordType, record_id: recordId, action, signed_in_as: null, created_at: ago(id * 40), ...overrides,
+  id, area: "general", record_type: recordType, record_id: recordId, action, kind: action === "created" || action === "deleted" ? action : "changed", fields: [], values: [], title: "", count: 1, group: "",
+  signed_in_as: null, first_at: ago(id * 40), created_at: ago(id * 40), ...overrides,
 });
 
 export const serviceAccount = (id: number, name: string, overrides: Partial<ServiceAccount> = {}): ServiceAccount => ({

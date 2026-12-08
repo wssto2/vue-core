@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased (0.24.0)
+
+### Changed (breaking)
+- **identity:** the Activity section reads go-core's richer rows (go-core v1.34.0-rc.4). `ActivityRow.action` is the audit action as written (`advance_phase`, `print.contract`) and the new `kind` (`created` | `changed` | `deleted`, the type `ActivityKind`, formerly `ActivityAction`) says what happened; rows also carry `fields`, `values`, `title`, `count`, `group` and `first_at`. The playwright `activity()` helper fills them (its kind follows the action).
+
+### Added
+- **identity:** `usersFeature({ activityWords(row, t) })` words a row (`{ sentence, details? }`, or nothing for the library's wording) and `activityFields(recordType, field)` names the fields it lists. Without them: created / changed / deleted by kind and "Printed a document", "Downloaded a document", "Exported data" by the `print.`, `download.` and `export.` prefixes, with an icon each; the record reads "Customer · Ivan Horvat" (title) and the changed fields show under the row (`Phone: 1 → 2`, a list of names for fields without values, folded after three with "+N"). Rows of one action on one kind of record within a minute are one line ("Made 120 records", "11:06") with a disclosure that loads them (`?group=`, paged).
+
 ## 0.23.5 — 2026-12-08
 
 ### Fixed

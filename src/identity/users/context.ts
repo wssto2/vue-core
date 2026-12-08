@@ -2,7 +2,7 @@ import type { ProfileSection } from "../profile/profileSections";
 import { defineFeatureContext, type Permission } from "../../platform";
 import type { UsersCollection } from "./list";
 import type { UsersReplace } from "./replace";
-import type { ActivityRecord, ChangeWordsFn } from "./words";
+import type { ActivityFieldFn, ActivityRecord, ActivityWordsFn, ChangeWordsFn } from "./words";
 
 /** What the screens of `usersFeature` need from the feature that installed them. */
 export interface UsersContext {
@@ -20,6 +20,10 @@ export interface UsersContext {
   readonly activityRecords: Readonly<Record<string, ActivityRecord>>;
   /** The application's wording of a change; without it the library's. */
   readonly changeWords: ChangeWordsFn | undefined;
+  /** The application's sentence for an Activity row; without it the library's. */
+  readonly activityWords: ActivityWordsFn | undefined;
+  /** The application's name of a field in the Activity section; without it the field as the server wrote it. */
+  readonly activityFields: ActivityFieldFn | undefined;
 }
 
 export const [usersContextKey, useUsersContext] = defineFeatureContext<UsersContext>("vue-core.users");

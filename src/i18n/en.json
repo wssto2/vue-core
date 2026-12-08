@@ -935,10 +935,26 @@
           "created": "Made a record",
           "changed": "Changed a record",
           "deleted": "Deleted a record",
-          "other": "Did something with a record"
+          "other": "Did something with a record",
+          "print": "Printed a document",
+          "download": "Downloaded a document",
+          "export": "Exported data"
         },
         "signed_in_as": "Signed in as · {name}",
-        "signed_in_as_other": "Signed in as, by somebody else"
+        "signed_in_as_other": "Signed in as, by somebody else",
+        "groups": {
+          "created": "Made {count} records | Made {count} record | Made {count} records | Made {count} records | Made {count} records",
+          "changed": "Changed {count} records | Changed {count} record | Changed {count} records | Changed {count} records | Changed {count} records",
+          "deleted": "Deleted {count} records | Deleted {count} record | Deleted {count} records | Deleted {count} records | Deleted {count} records",
+          "print": "Printed {count} documents | Printed {count} document | Printed {count} documents | Printed {count} documents | Printed {count} documents",
+          "download": "Downloaded {count} documents | Downloaded {count} document | Downloaded {count} documents | Downloaded {count} documents | Downloaded {count} documents",
+          "export": "Exported data {count} times"
+        },
+        "changed_fields": "Changed: {fields}",
+        "fewer": "Fewer",
+        "group_show": "Show each",
+        "group_hide": "Hide",
+        "group_more": "Show more"
       }
     },
     "serviceaccounts": {

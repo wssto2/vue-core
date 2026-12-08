@@ -1,22 +1,22 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { RouterLink } from "vue-router";
-import { IconTile, Tabs, type TabItem } from "../../../controls";
+import { Tabs, type TabItem } from "../../../controls";
 import { useFormat } from "../../../format";
-import { DateField, FormGroup, FormRow } from "../../../form";
+import { DateField, FormGroup } from "../../../form";
 import type { ActivityRow } from "../../../modules/identity/entities";
 import { identityRoutes } from "../../../modules/identity/routes";
 import { usePlatform } from "../../../platform";
 import { useRouteResourceContext } from "../../../resource";
-import { AsyncSection, Badge, useLoad } from "../../../state";
+import { AsyncSection, useLoad } from "../../../state";
 import PageBar from "../../shared/PageBar.vue";
 import SectionIntro from "../../shared/SectionIntro.vue";
 import { useUsersContext } from "../context";
 import { PERSON } from "../person";
+import ActivityEntry from "./ActivityEntry.vue";
 
 /**
- * What the person did: the records they made, changed or deleted, newest first, by day. The areas of the application
+ * What the person did: the records they made, changed or deleted and the documents they printed or exported, newest first, by day (several of one kind within a minute are one line that opens). The areas of the application
  * (named by `usersFeature({ activityAreas })`, plus "all", "identity" and "other") filter it as tabs with their counts, a date
  * range narrows it, and a row done while somebody was signed in as the person says so.
  */
@@ -24,18 +24,21 @@ const { t, te } = useI18n();
 const { http } = usePlatform();
 const format = useFormat();
 const person = useRouteResourceContext(PERSON);
-const { activityAreas, activityRecords } = useUsersContext();
+const { activityAreas } = useUsersContext();
 
 const area = ref("all");
 const since = ref<string | null>(null);
 const until = ref<string | null>(null);
 const page = ref(1);
 
+// What a group's rows are listed under: the same area and range as the feed.
+const filters = computed(() => ({ ...(area.value === "all" ? {} : { area: area.value }), ...(since.value ? { from: since.value } : {}), ...(until.value ? { to: until.value } : {}) }));
+
 const history = useLoad(
   async ({ signal }) => {
     const id = person.id.value;
     if (id === null) return null;
-    const input = { id, page: page.value, per_page: 20, ...(area.value === "all" ? {} : { area: area.value }), ...(since.value ? { from: since.value } : {}), ...(until.value ? { to: until.value } : {}) };
+    const input = { id, page: page.value, per_page: 20, ...filters.value };
     return (await http.request(identityRoutes.usersActivity, input, { signal })).data;
   },
   { watch: () => person.id.value },
@@ -60,23 +63,14 @@ const tabs = computed<TabItem<string>[]>(() => {
   return listed.length > 0 ? listed : [{ value: "all", label: label("all") }];
 });
 
-// A record type the application named reads by its name and links to its page; any other as the server wrote it.
-const recordOf = (type: string, id: number) => {
-  const known = activityRecords[type];
-  return known && te(known.labelKey) ? { text: `${t(known.labelKey)} #${id}`, to: known.to?.(id) } : { text: `${type} #${id}`, to: undefined };
-};
-
-const verb = (action: string) => (te(`core.users.activity.actions.${action}`) ? t(`core.users.activity.actions.${action}`) : t("core.users.activity.actions.other"));
-
 // Days, newest first, as the server sent them.
 const days = computed(() => {
-  const out: { key: string; header: string; rows: { row: ActivityRow; record: ReturnType<typeof recordOf> }[] }[] = [];
+  const out: { key: string; header: string; rows: ActivityRow[] }[] = [];
   for (const row of history.data.value?.data ?? []) {
-    const entry = { row, record: recordOf(row.record_type, row.record_id) };
     const key = row.created_at.slice(0, 10);
     const last = out[out.length - 1];
-    if (last && last.key === key) last.rows.push(entry);
-    else out.push({ key, header: format.date(row.created_at), rows: [entry] });
+    if (last && last.key === key) last.rows.push(row);
+    else out.push({ key, header: format.date(row.created_at), rows: [row] });
   }
   return out;
 });
@@ -99,23 +93,7 @@ const days = computed(() => {
         <p v-if="!value || value.data.length === 0" class="px-row-inset py-4 text-body text-content-muted" data-activity-empty>{{ t("core.users.activity.empty") }}</p>
         <div v-else class="flex min-w-0 flex-col gap-group-gap" data-activity-feed>
           <FormGroup v-for="day in days" :key="day.key" :header="day.header">
-            <FormRow v-for="{ row, record } in day.rows" :key="row.id" layout="setting" :label="verb(row.action)" data-activity-row>
-              <template #leading>
-                <IconTile tone="anchor" icon="listCheck" />
-              </template>
-              <template #sub>
-                <span class="flex flex-wrap items-center gap-x-1.5">
-                  <span>{{ label(row.area) }}</span>
-                  <span aria-hidden="true">·</span>
-                  <RouterLink v-if="record.to" :to="record.to" class="text-content-link" data-activity-link>{{ record.text }}</RouterLink>
-                  <span v-else>{{ record.text }}</span>
-                </span>
-              </template>
-              <Badge v-if="row.signed_in_as" tone="warning" data-activity-signed-in-as>
-                {{ row.signed_in_as.name ? t("core.users.activity.signed_in_as", { name: row.signed_in_as.name }) : t("core.users.activity.signed_in_as_other") }}
-              </Badge>
-              <span class="text-body tabular-nums text-content-muted">{{ format.time(row.created_at) }}</span>
-            </FormRow>
+            <ActivityEntry v-for="row in day.rows" :key="`${row.group}:${row.id}`" :row="row" :area-label="label" :filters="filters" />
           </FormGroup>
         </div>
         <PageBar v-if="value" v-model:page="page" :last-page="value.last_page" :total="value.total" />
