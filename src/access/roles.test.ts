@@ -1,9 +1,9 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/vue";
 import { afterEach, describe, expect, it } from "vitest";
-import { jsonResponse, settle } from "../testing";
+import { heldAccess, jsonResponse, settle } from "../testing";
 import { accessPermissions } from "./context";
 import type { RoleConstraint } from "./constraints";
-import { choose, data, findTest, queryAllTest, queryTest, refusal, role, seller, startAccess, summary, support, type Started } from "./testing";
+import { catalogue, choose, data, findTest, queryAllTest, queryTest, refusal, role, seller, startAccess, summary, support, type Started } from "./testing";
 
 let running: Started | null = null;
 afterEach(() => {
@@ -15,7 +15,8 @@ afterEach(() => {
 const vehicleKind: RoleConstraint = { attribute: "vehicle_kind", labelKey: "roles.vehicle_kind", options: [{ value: "new", labelKey: "roles.kind.new" }, { value: "used", labelKey: "roles.kind.used" }] };
 const sellerRow = summary({ ref: "seller", key: "seller", name: "Seller", predefined: true, permission_count: 1 });
 const supportRow = summary({ ref: "7", id: 7, name: "Support", description: "Answers customers", holders: 2, permission_count: 2 });
-const all = [accessPermissions.viewRoles, accessPermissions.manageRoles, accessPermissions.deleteRoles];
+// The editor holds every permission of the catalogue too: the editor offers only what its user may give.
+const all = [accessPermissions.viewRoles, accessPermissions.manageRoles, accessPermissions.deleteRoles, ...Object.keys(catalogue)];
 
 describe("the roles list", () => {
   // The first render loads the whole access screen, which takes seconds when the full suite loads the machine.
@@ -76,6 +77,16 @@ describe("a role's page", () => {
     await fireEvent.click(screen.getByRole("button", { name: "Save role" }));
     await waitFor(() => expect(body).not.toBeNull());
     expect(body).toEqual({ name: "Support", description: "Answers customers", grants: [{ permission: "crm.lead:view", qualifier: "all" }], attrs: [] });
+  });
+
+  it("offers only what its user may give: a permission they lack is off and disabled, a whose wider than theirs too", async () => {
+    const holds = { "crm.customer:view": heldAccess("organization", undefined, "own_location"), "crm.customer:update": heldAccess("organization", undefined, "own_location") };
+    running = await startAccess(server(), { ...Object.fromEntries([accessPermissions.viewRoles, accessPermissions.manageRoles].map((id) => [id, heldAccess("organization")])), ...holds }, "/iam/roles/7");
+    await screen.findByDisplayValue("Support");
+    expect((screen.getByRole("switch", { name: "View leads" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("switch", { name: "Edit customers" }) as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByRole("button", { name: "All" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: "My location" }) as HTMLButtonElement).disabled).toBe(false);
   });
 
   it("says which rule refused a save, in words", async () => {

@@ -49,6 +49,7 @@
         "computed": "Dozvole se dodeljuju automatski: kad aplikacija dobije novu dozvolu, uloga je dobija odmah, bez ručnog dodavanja. Dozvole označene Sistem imaju samo uloge koje vode sistem."
       },
       "requires": "Zahteva: {names}.",
+      "not_held": "Nemate ovu dozvolu pa je ne možete dati.",
       "modules": "Moduli",
       "turn_on_all": "Uključi sve",
       "turn_off_all": "Isključi sve",

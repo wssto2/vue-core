@@ -49,6 +49,7 @@
         "computed": "Dopuštenja se dodjeljuju automatski: kad aplikacija dobije novo dopuštenje, uloga ga dobiva odmah, bez ručnog dodavanja. Dopuštenja označena Sustav imaju samo uloge koje vode sustav."
       },
       "requires": "Zahtijeva: {names}.",
+      "not_held": "Nemate ovo dopuštenje pa ga ne možete dati.",
       "modules": "Moduli",
       "turn_on_all": "Uključi sve",
       "turn_off_all": "Isključi sve",

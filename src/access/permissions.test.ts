@@ -19,7 +19,7 @@ describe("turn on all", () => {
   const catalogue: PermissionCatalogue = Object.fromEntries([entry("crm.lead:manage", ["crm.lead:view", "crm.lead:export"]), entry("crm.lead:view"), entry("crm.lead:export")]);
 
   it("grants every permission of the module, and turning off revokes them all", { timeout: 30_000 }, async () => {
-    running = await startAccess({}, [accessPermissions.viewRoles, accessPermissions.manageRoles], "/iam/roles/new", { catalogue });
+    running = await startAccess({}, [accessPermissions.viewRoles, accessPermissions.manageRoles, ...Object.keys(catalogue)], "/iam/roles/new", { catalogue });
     await findTest("permission-tree");
     const count = () => queryTest("tree-count-crm")?.textContent;
     expect(count()).toBe("0 / 3");

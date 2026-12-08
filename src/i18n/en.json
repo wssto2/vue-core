@@ -49,6 +49,7 @@
         "computed": "Its permissions are granted automatically: when the application gets a new permission, the role has it at once. Permissions marked System are held only by the roles that run the system."
       },
       "requires": "Requires: {names}.",
+      "not_held": "You don't hold this permission, so you can't give it.",
       "modules": "Modules",
       "turn_on_all": "Turn on all",
       "turn_off_all": "Turn off all",

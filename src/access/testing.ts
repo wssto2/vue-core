@@ -3,6 +3,7 @@ import { createMemoryHistory } from "vue-router";
 import { createApplication, defineFeature, type Application, type Feature } from "../app";
 import { page } from "../app/testing";
 import type { Role, RoleSummary } from "../modules/access/entities";
+import type { HeldAccess } from "../platform";
 import { backofficeShell } from "../shell";
 import { createTestPlatform, jsonResponse, routedTransport, type Answer } from "../testing";
 import type { PermissionCatalogue, PermissionMeta } from "./catalogue";
@@ -42,7 +43,7 @@ export interface Started {
 }
 
 /** The access feature in an application whose server answers `answers`, signed in with `permissions`, at `location`. */
-export async function startAccess(answers: Record<string, Answer>, permissions: readonly string[], location: string, options: Partial<AccessFeatureOptions> = {}, more: readonly Feature[] = []): Promise<Started> {
+export async function startAccess(answers: Record<string, Answer>, permissions: readonly string[] | Readonly<Record<string, HeldAccess>>, location: string, options: Partial<AccessFeatureOptions> = {}, more: readonly Feature[] = []): Promise<Started> {
   const { transport, calls } = routedTransport(answers);
   const platform = createTestPlatform({ permissions, transport });
   const history = createMemoryHistory();

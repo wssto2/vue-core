@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { completeRequired, dependantsClosure, grant, ownableQualifier, permissionTree, requiredClosure, revoke, setOwnableQualifier, type Grants, type PermissionCatalogue, type PermissionMeta } from "./catalogue";
+import { completeRequired, dependantsClosure, grant, grantable, ownableQualifier, permissionTree, qualifierGrantable, requiredClosure, revoke, setOwnableQualifier, type Grants, type PermissionCatalogue, type PermissionMeta } from "./catalogue";
 
 const meta = (id: string, extra: Partial<PermissionMeta> = {}): [string, PermissionMeta] => {
   const [namespace = "", verb = ""] = id.split(":");
@@ -71,5 +71,31 @@ describe("whose", () => {
     completeRequired(catalogue, grants);
     grant(catalogue, grants, "gone.old:view");
     expect(grants).toEqual({ "gone.old:view": "all" });
+  });
+});
+
+describe("what the editor may give", () => {
+  // Holds customers up to "own_location" and leads, not delete or the system permission.
+  const held: Record<string, "own" | "own_location" | "all"> = { "crm.customer:view": "own_location", "crm.customer:update": "own_location", "crm.lead:view": "all" };
+  const holds = (id: string) => held[id] ?? null;
+
+  it("allows only what the editor holds, with everything it needs", () => {
+    expect(grantable(catalogue, {}, "crm.lead:view", holds)).toBe(true);
+    expect(grantable(catalogue, {}, "crm.customer:update", holds)).toBe(true);
+    expect(grantable(catalogue, {}, "iam.role:manage", holds)).toBe(false);
+    expect(grantable(catalogue, {}, "crm.customer:delete", holds)).toBe(false);
+  });
+
+  it("does not count a requirement the role already has", () => {
+    const narrow = (id: string) => (id === "crm.customer:update" ? "all" : null);
+    expect(grantable(catalogue, { "crm.customer:view": "own" }, "crm.customer:update", narrow)).toBe(true);
+    expect(grantable(catalogue, {}, "crm.customer:update", narrow)).toBe(false);
+  });
+
+  it("allows a whose only as wide as the editor holds each granted permission of the record type", () => {
+    const grants: Grants = { "crm.customer:view": "own", "crm.customer:update": "own" };
+    expect(qualifierGrantable(catalogue, grants, "crm.customer", "own_location", holds)).toBe(true);
+    expect(qualifierGrantable(catalogue, grants, "crm.customer", "all", holds)).toBe(false);
+    expect(qualifierGrantable(catalogue, { ...grants, "crm.customer:delete": "own" }, "crm.customer", "own", holds)).toBe(false);
   });
 });

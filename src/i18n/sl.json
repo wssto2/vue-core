@@ -49,6 +49,7 @@
         "computed": "Dovoljenja se dodelijo samodejno: ko aplikacija dobi novo dovoljenje, ga vloga dobi takoj, brez ročnega dodajanja. Dovoljenja z oznako Sistem imajo samo vloge, ki vodijo sistem."
       },
       "requires": "Zahteva: {names}.",
+      "not_held": "Tega dovoljenja nimate, zato ga ne morete dodeliti.",
       "modules": "Moduli",
       "turn_on_all": "Vklopi vse",
       "turn_off_all": "Izklopi vse",

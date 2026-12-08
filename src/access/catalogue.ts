@@ -141,3 +141,25 @@ export function completeRequired(catalogue: PermissionCatalogue, grants: Grants)
   for (const id of before) grant(catalogue, grants, id);
   return Object.keys(grants).filter((id) => !before.has(id));
 }
+
+/** How the editor holds a permission (its widest whose), null when not at all: `access.held(id)?.qualifier ?? null`. */
+export type Holds = (permission: string) => AccessQualifier | null;
+
+const RANK: Record<AccessQualifier, number> = { own: 0, own_location: 1, all: 2 };
+
+/**
+ * Whether switching `id` on adds only what the editor holds: go-core's CanSaveRole refuses a role that gives more than its
+ * editor holds (system permissions included). What the role already has does not count; the server still decides.
+ */
+export function grantable(catalogue: PermissionCatalogue, grants: Grants, id: string, holds: Holds): boolean {
+  return [id, ...requiredClosure(catalogue, id)].every((permission) => permission in grants || holds(permission) !== null);
+}
+
+/** Whether the editor may give `qualifier` to the record type: they hold each of its granted permissions at least that widely. */
+export function qualifierGrantable(catalogue: PermissionCatalogue, grants: Grants, ownable: string, qualifier: AccessQualifier, holds: Holds): boolean {
+  return Object.entries(catalogue).every(([id, meta]) => {
+    if (meta.ownable !== ownable || !(id in grants)) return true;
+    const held = holds(id);
+    return held !== null && RANK[held] >= RANK[qualifier];
+  });
+}
