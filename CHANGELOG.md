@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (0.24.0)
+## 0.24.0 — 2026-12-08
 
 ### Changed (breaking)
 - **identity:** the Activity section reads go-core's richer rows (go-core v1.34.0-rc.4). `ActivityRow.action` is the audit action as written (`advance_phase`, `print.contract`) and the new `kind` (`created` | `changed` | `deleted`, the type `ActivityKind`, formerly `ActivityAction`) says what happened; rows also carry `fields`, `values`, `title`, `count`, `group` and `first_at`. The playwright `activity()` helper fills them (its kind follows the action).
