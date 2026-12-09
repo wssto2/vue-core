@@ -20,6 +20,7 @@ describe("isStaleChunk", () => {
     expect(isStaleChunk(stale())).toBe(true);
     expect(isStaleChunk(new TypeError("error loading dynamically imported module: x.js"))).toBe(true);
     expect(isStaleChunk(new TypeError("Importing a module script failed."))).toBe(true);
+    expect(isStaleChunk(new TypeError("'text/html' is not a valid JavaScript MIME type."))).toBe(true);
     expect(isStaleChunk(new Error("Unable to preload CSS for /assets/x.css"))).toBe(true);
     expect(isStaleChunk(new Error("Request failed with status 500"))).toBe(false);
     expect(isStaleChunk("Failed to fetch dynamically imported module")).toBe(false);

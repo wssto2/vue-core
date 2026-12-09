@@ -4,6 +4,7 @@
 
 ### Fixed
 - **app:** a link clicked in a page open since before a deploy lands on its page. A link into another feature loads that feature's messages before its page; when the deploy had replaced them, the failure reloaded the page being left (`location.reload()`), and the page's own failed chunk then saw a reload already under way, so the click seemed to do nothing. A stale chunk during a navigation now loads the navigation's target, whichever file fails first. arv-next: after a deploy, navigation links in the installed app (Safari, Add to Dock) did nothing until the app was restarted.
+- **app:** Safari's failed import of a chunk the server answered with its HTML page (`'text/html' is not a valid JavaScript MIME type.`) counts as a stale chunk too: a server whose SPA fallback answers a missing `/assets/*.js` with the shell left Safari without the reload (Chrome and Firefox name it a failed fetch).
 
 ## 0.25.0 — 2026-12-08
 

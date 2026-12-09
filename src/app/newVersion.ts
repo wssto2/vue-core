@@ -3,8 +3,8 @@
  * the new version serves, so the application reloads once instead of reporting the failure.
  */
 
-// Chrome and Edge, Firefox, Safari; and Vite's preload of a chunk's CSS.
-const STALE_CHUNK = /Failed to fetch dynamically imported module|error loading dynamically imported module|Importing a module script failed|Unable to preload CSS/i;
+// Chrome and Edge, Firefox, Safari; Safari when the server answers the missing chunk with its HTML page; and Vite's preload of a chunk's CSS.
+const STALE_CHUNK = /Failed to fetch dynamically imported module|error loading dynamically imported module|Importing a module script failed|is not a valid JavaScript MIME type|Unable to preload CSS/i;
 
 /** How long after a reload of ours a stale chunk is a real failure, not an old tab: the reload did not help. */
 export const RELOAD_GRACE_MS = 10_000;
