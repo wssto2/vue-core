@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { isStaleChunk, newVersionReloader, RELOAD_GRACE_MS } from "./newVersion";
 import { createApplication, type ApplicationErrorReport } from "./application";
-import { fakeBackend, options, page } from "./testing";
+import { fakeBackend, options, page, settle, signedIn } from "./testing";
+import { localeMessages } from "../i18n";
 import { defineFeature } from "./feature";
 
 const stale = () => new TypeError("Failed to fetch dynamically imported module: https://example.test/assets/Details-3qCQNFiK.js");
@@ -74,6 +75,29 @@ describe("createApplication: a chunk the deploy replaced", () => {
     const { application, reports } = setup();
     application.report(stale());
     expect(reload).toHaveBeenCalledOnce();
+    expect(reports).toEqual([]);
+  });
+
+  it("a link whose feature's messages fail first still lands on the link's page, not the page being left", async () => {
+    const assign = vi.spyOn(window.location, "assign").mockImplementation(() => undefined);
+    const reload = vi.spyOn(window.location, "reload").mockImplementation(() => undefined);
+    const reports: ApplicationErrorReport[] = [];
+    const home = defineFeature({ id: "home", routes: [{ name: "home", path: "/", component: page("home") }, { name: "login", path: "/login", component: page("login"), meta: { public: true } }] });
+    const leads = defineFeature({
+      id: "leads",
+      routes: [{ name: "leads", path: "/leads", component: () => new Promise((_, reject) => setTimeout(() => reject(stale()), 5)) }],
+      messages: localeMessages("leads", { en: () => Promise.reject(stale()) }),
+    });
+    const application = createApplication(options(fakeBackend(signedIn(1)).platform, [home, leads], "/", { onError: (report) => reports.push(report) }));
+    made.push(application);
+    await application.mount(document.createElement("div"));
+    await settle();
+
+    await application.router.push("/leads").catch(() => undefined);
+    await new Promise((resolve) => setTimeout(resolve, 10));
+
+    expect(assign).toHaveBeenCalledExactlyOnceWith("/leads");
+    expect(reload).not.toHaveBeenCalled();
     expect(reports).toEqual([]);
   });
 

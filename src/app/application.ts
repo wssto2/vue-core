@@ -259,7 +259,9 @@ export function createApplication(options: ApplicationOptions): Application {
 
   const namespaces = [...features.flatMap((feature) => feature.messages), ...(options.messages ?? [])];
   const reloadForNewVersion = newVersionReloader(window);
-  const report = (value: Omit<ApplicationErrorReport, "route">, href?: string) => {
+  // Where the running navigation goes: a stale chunk it loads (its messages before its page) reloads there, not the page being left.
+  let navigatingTo: string | undefined;
+  const report = (value: Omit<ApplicationErrorReport, "route">, href = navigatingTo) => {
     if (reloadForNewVersion(value.error, href)) return;
     (options.onError ?? defaultOnError)({ ...value, route: router.currentRoute.value.matched.length > 0 ? router.currentRoute.value.fullPath : null });
   };
@@ -423,6 +425,15 @@ export function createApplication(options: ApplicationOptions): Application {
     undo.push(() => platform.session.holdExpired(false));
 
     undo.push(
+      router.beforeEach((to) => {
+        navigatingTo = router.resolve(to).href;
+      }),
+      router.afterEach(() => {
+        navigatingTo = undefined;
+      }),
+      router.onError(() => {
+        navigatingTo = undefined;
+      }),
       installRouterGuards({
         router,
         session: platform.session,
