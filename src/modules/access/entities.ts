@@ -66,9 +66,14 @@ export type Role = {
   grants: Grant[];
 };
 
+export type RoleAttrsChange = {
+  before: Record<string, string[]>;
+  after: Record<string, string[]>;
+};
+
 export type RoleChange = {
   id: number;
-  action: RoleChangeAction;
+  action: string;
   actor: RoleChangeActor | null;
   name: RoleNameChange | null;
   attrs: RoleAttrsChange | null;
@@ -79,28 +84,10 @@ export type RoleChange = {
   created_at: string;
 };
 
-export type RoleChangeAction = "create" | "update" | "delete";
-
 export type RoleChangeActor = {
   kind: SubjectKind;
   id: number;
   name: string;
-};
-
-export type RoleAttrsChange = {
-  before: Record<string, string[]>;
-  after: Record<string, string[]>;
-};
-
-export type RoleNameChange = {
-  before: string;
-  after: string;
-};
-
-export type RoleRequalified = {
-  permission: string;
-  before: string;
-  after: string;
 };
 
 export type RoleComparison = {
@@ -121,6 +108,17 @@ export type RoleHolders = {
 
 export type RoleList = {
   roles: RoleSummary[];
+};
+
+export type RoleNameChange = {
+  before: string;
+  after: string;
+};
+
+export type RoleRequalified = {
+  permission: string;
+  before: string;
+  after: string;
 };
 
 export type RoleSummary = {
