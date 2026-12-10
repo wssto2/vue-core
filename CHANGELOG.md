@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.26.0 (Unreleased)
+
+### Added
+- **access:** a custom role's *Changes*: a secondary action on the role's page opens a sheet with who changed the role, what and when, and for how many people it applied, newest first and by day (`GET /roles/:ref/changes`, route `access.roles.changes`, paged 20 at a time like a person's Changes). Each entry says who and what without gendering the person ("Emir Hodžić: turned on 1 permission"), lists the permissions turned on (+), off (−) or given another *whose* (~) with module · screen · whose from the catalogue (an unknown permission by its identifier), shows a rename and a changed restriction as `before → after`, and folds more than three permission lines into "and N more", which opens in place; an entry without an actor (the role was made outside the app) is a neutral tile. The header's meta line gains "Last changed {when}, {name}" from a one-row request that never blocks the page (nothing is shown while it loads, is empty or fails) and is read again after a save. Only for a custom role and whoever may view roles. Strings are `core.access.changes.*` in the five locales. `src/modules/access` carries the route and `RoleChange` types by hand until the go-core release that has them (`check:modules` reports it); replace them with `npm run modules:sync`.
+
 ## 0.25.1 — 2026-12-09
 
 ### Fixed

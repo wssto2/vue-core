@@ -115,6 +115,32 @@
         "empty": "Trenutno te vloge nima nihče.",
         "service": "Storitveni račun"
       },
+      "changes": {
+        "action": "Spremembe",
+        "title": "Spremembe vloge",
+        "subtitle": "{role} · sprememba velja za vse osebe z vlogo takoj, ko je shranjena",
+        "last": "Zadnja sprememba {when}",
+        "last_by": "Zadnja sprememba {when}, {name}",
+        "empty": "Ni zabeleženih sprememb.",
+        "at": "ob {time}",
+        "holders": "Nihče | velja za {count} osebo | velja za {count} osebi | velja za {count} osebe | velja za {count} oseb",
+        "more": "Brez dovoljenj | in še {count} dovoljenje | in še {count} dovoljenji | in še {count} dovoljenja | in še {count} dovoljenj",
+        "by": "{actor}: {what}",
+        "footer": "Nova različica aplikacije prilagojene vloge ne spremeni. Dovoljenja, ki jih prinese nova različica, se tu vklopijo ročno.",
+        "what": {
+          "created": "vloga je ustvarjena",
+          "deleted": "vloga je izbrisana",
+          "renamed": "vloga je preimenovana",
+          "attrs": "omejitve so spremenjene",
+          "saved": "vloga je shranjena",
+          "added": "Brez dovoljenj | vklopljeno {count} dovoljenje | vklopljeni {count} dovoljenji | vklopljena {count} dovoljenja | vklopljenih {count} dovoljenj",
+          "removed": "Brez dovoljenj | izklopljeno {count} dovoljenje | izklopljeni {count} dovoljenji | izklopljena {count} dovoljenja | izklopljenih {count} dovoljenj",
+          "requalified": "Brez dovoljenj | spremenjen obseg za {count} dovoljenje | spremenjen obseg za {count} dovoljenji | spremenjen obseg za {count} dovoljenja | spremenjen obseg za {count} dovoljenj"
+        },
+        "fields": {
+          "name": "Naziv"
+        }
+      },
       "person_roles": "Vloge",
       "roles_footer": "Vloga pove, kaj sme oseba početi in čigave zapise vidi (svoje ali vse); mesto pove, kje. Več vlog se sešteje. Dodelite lahko samo to, kar imate sami, največ do svojega mesta.",
       "no_roles_title": "Nobene vloge",

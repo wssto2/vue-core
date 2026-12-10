@@ -115,6 +115,32 @@
         "empty": "Nobody has this role now.",
         "service": "Service account"
       },
+      "changes": {
+        "action": "Changes",
+        "title": "Role changes",
+        "subtitle": "{role} · a change applies to everyone with the role as soon as it is saved",
+        "last": "Last changed {when}",
+        "last_by": "Last changed {when}, {name}",
+        "empty": "No changes recorded.",
+        "at": "at {time}",
+        "holders": "Nobody | applies to {count} person | applies to {count} people | applies to {count} people | applies to {count} people",
+        "more": "No permissions | and {count} more permission | and {count} more permissions | and {count} more permissions | and {count} more permissions",
+        "by": "{actor}: {what}",
+        "footer": "A new version of the application does not change a custom role. Permissions a new version brings are turned on here by hand.",
+        "what": {
+          "created": "role created",
+          "deleted": "role deleted",
+          "renamed": "role renamed",
+          "attrs": "restrictions changed",
+          "saved": "role saved",
+          "added": "No permissions | turned on {count} permission | turned on {count} permissions | turned on {count} permissions | turned on {count} permissions",
+          "removed": "No permissions | turned off {count} permission | turned off {count} permissions | turned off {count} permissions | turned off {count} permissions",
+          "requalified": "No permissions | changed whose records for {count} permission | changed whose records for {count} permissions | changed whose records for {count} permissions | changed whose records for {count} permissions"
+        },
+        "fields": {
+          "name": "Name"
+        }
+      },
       "person_roles": "Roles",
       "roles_footer": "A role says what the person may do and whose records they see (their own or all); the place says where. Several roles add up. You can only give what you hold yourself, up to your own place.",
       "no_roles_title": "No roles",

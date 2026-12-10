@@ -20,6 +20,7 @@ export function createAccessApi(http: HttpClient) {
     roles: async (options?: Options) => (await http.request(accessRoutes.rolesList, undefined, options)).data.roles,
     role: async (ref: string, options?: Options) => (await http.request(accessRoutes.rolesShow, { ref }, options)).data,
     holders: async (ref: string, options?: Options) => (await http.request(accessRoutes.rolesHolders, { ref }, options)).data.holders,
+    changes: async (ref: string, page: number, perPage: number, options?: Options) => (await http.request(accessRoutes.rolesChanges, { ref, page, per_page: perPage }, options)).data,
     compare: async (ref: string, other: string, options?: Options) => (await http.request(accessRoutes.rolesCompare, { ref, with: other }, options)).data,
     create: async (input: CreateRoleInput) => (await http.request(accessRoutes.rolesCreate, input)).data,
     update: async (input: UpdateRoleInput) => (await http.request(accessRoutes.rolesUpdate, input)).data,
