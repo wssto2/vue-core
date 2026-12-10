@@ -67,7 +67,10 @@ export const groupOf = (meta: Pick<PermissionMeta, "module" | "system">): string
 export const screenKeyOf = (meta: Pick<PermissionMeta, "module" | "resource">): string =>
   meta.resource === "" ? meta.module : `${meta.module}_${meta.resource.replace(/\./g, "_")}`;
 
-/** The catalogue as the editor shows it: module, then screen, then action (view, create, update, manage, delete, the rest by name). */
+/**
+ * The catalogue as the editor shows it: module (by key, System last), then its phases and screens in the order the catalogue lists them
+ * (go-core writes the application's definition order, which follows its workflow), then action (view, create, update, manage, delete, the rest by name).
+ */
 export function permissionTree(catalogue: PermissionCatalogue): readonly PermissionGroup[] {
   const groups = new Map<string, Map<string, PermissionEntry[]>>();
   for (const [id, meta] of Object.entries(catalogue)) {
@@ -79,8 +82,7 @@ export function permissionTree(catalogue: PermissionCatalogue): readonly Permiss
   const keys = [...groups.keys()].sort((a, b) => Number(a === SYSTEM_GROUP) - Number(b === SYSTEM_GROUP) || a.localeCompare(b));
   return keys.map((key) => {
     const screens = [...(groups.get(key) ?? [])]
-      .map(([screen, permissions]) => ({ key: screen, permissions: permissions.sort((a, b) => verbRank(a.verb) - verbRank(b.verb) || a.verb.localeCompare(b.verb)) }))
-      .sort((a, b) => a.key.localeCompare(b.key));
+      .map(([screen, permissions]) => ({ key: screen, permissions: permissions.sort((a, b) => verbRank(a.verb) - verbRank(b.verb) || a.verb.localeCompare(b.verb)) }));
     const phases = new Map<string, PermissionScreen[]>();
     for (const screen of screens) {
       const phase = phaseKeyOf(screen.permissions[0]!);

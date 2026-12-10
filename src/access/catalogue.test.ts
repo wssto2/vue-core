@@ -18,7 +18,7 @@ const catalogue: PermissionCatalogue = Object.fromEntries([
 ]);
 
 describe("permissionTree", () => {
-  it("groups by module with the system permissions last, screens by name, verbs in the usual order", () => {
+  it("groups by module with the system permissions last, screens in catalogue order, verbs in the usual order", () => {
     const tree = permissionTree(catalogue);
     expect(tree.map((group) => group.key)).toEqual(["billing", "crm", "system"]);
     expect(tree[1]?.screens.map((screen) => screen.key)).toEqual(["crm_customer", "crm_lead"]);
@@ -37,10 +37,10 @@ describe("phases", () => {
     meta("usedvehicle:view"),
   ]);
 
-  it("is the first segment of a screen's resource, in the order each phase's first screen appears, the module's own permission being the phase named as the module", () => {
+  it("is the first segment of a screen's resource, in the order the catalogue lists them (never by name), the module's own permission being the phase named as the module", () => {
     const [group] = permissionTree(used);
-    expect(group?.phases.map((phase) => phase.key)).toEqual(["usedvehicle", "evaluation", "takeover"]);
-    expect(group?.phases[1]?.screens.map((screen) => screen.key)).toEqual(["usedvehicle_evaluation", "usedvehicle_evaluation_condition", "usedvehicle_evaluation_offer"]);
+    expect(group?.phases.map((phase) => phase.key)).toEqual(["takeover", "evaluation", "usedvehicle"]);
+    expect(group?.phases[1]?.screens.map((screen) => screen.key)).toEqual(["usedvehicle_evaluation_offer", "usedvehicle_evaluation", "usedvehicle_evaluation_condition"]);
     expect(group?.screens).toHaveLength(5);
   });
 
