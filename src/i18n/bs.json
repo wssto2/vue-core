@@ -118,7 +118,7 @@
       "changes": {
         "action": "Promjene",
         "title": "Promjene uloge",
-        "subtitle": "{role} · promjena vrijedi za sve osobe s ulogom čim se spremi",
+        "subtitle": "{role} · promjena vrijedi za sve osobe s ulogom čim se sačuva",
         "last": "Zadnja promjena {when}",
         "last_by": "Zadnja promjena {when}, {name}",
         "empty": "Nema zabilježenih promjena.",

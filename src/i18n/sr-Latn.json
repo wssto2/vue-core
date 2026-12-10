@@ -118,7 +118,7 @@
       "changes": {
         "action": "Promjene",
         "title": "Promjene uloge",
-        "subtitle": "{role} · promjena vrijedi za sve osobe s ulogom čim se spremi",
+        "subtitle": "{role} · promjena vrijedi za sve osobe s ulogom čim se sačuva",
         "last": "Zadnja promjena {when}",
         "last_by": "Zadnja promjena {when}, {name}",
         "empty": "Nema zabilježenih promjena.",
@@ -132,7 +132,7 @@
           "deleted": "uloga je obrisana",
           "renamed": "uloga je preimenovana",
           "attrs": "promijenjena ograničenja",
-          "saved": "uloga je spremljena",
+          "saved": "uloga je sačuvana",
           "added": "Nema dopuštenja | uključeno {count} dopuštenje | uključeno {count} dopuštenja | uključeno {count} dopuštenja | uključeno {count} dopuštenja",
           "removed": "Nema dopuštenja | isključeno {count} dopuštenje | isključeno {count} dopuštenja | isključeno {count} dopuštenja | isključeno {count} dopuštenja",
           "requalified": "Nema dopuštenja | promijenjen opseg za {count} dopuštenje | promijenjen opseg za {count} dopuštenja | promijenjen opseg za {count} dopuštenja | promijenjen opseg za {count} dopuštenja"
