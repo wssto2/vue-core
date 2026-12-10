@@ -40,7 +40,7 @@ describe("phases", () => {
   it("is the first segment of a screen's resource, in the order each phase's first screen appears, the module's own permission being the phase named as the module", () => {
     const [group] = permissionTree(used);
     expect(group?.phases.map((phase) => phase.key)).toEqual(["usedvehicle", "evaluation", "takeover"]);
-    expect(group?.phases[0]?.screens.map((screen) => screen.key)).toEqual(["usedvehicle_evaluation", "usedvehicle_evaluation_condition", "usedvehicle_evaluation_offer"]);
+    expect(group?.phases[1]?.screens.map((screen) => screen.key)).toEqual(["usedvehicle_evaluation", "usedvehicle_evaluation_condition", "usedvehicle_evaluation_offer"]);
     expect(group?.screens).toHaveLength(5);
   });
 
