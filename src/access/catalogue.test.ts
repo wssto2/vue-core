@@ -27,6 +27,28 @@ describe("permissionTree", () => {
   });
 });
 
+describe("phases", () => {
+  const used: PermissionCatalogue = Object.fromEntries([
+    meta("usedvehicle.takeover:view"),
+    meta("usedvehicle.evaluation.offer:view"),
+    meta("usedvehicle.evaluation:view"),
+    meta("usedvehicle.evaluation.condition:view"),
+    meta("usedvehicle.evaluation.condition:update"),
+    meta("usedvehicle:view"),
+  ]);
+
+  it("is the first segment of a screen's resource, in the order each phase's first screen appears, the module's own permission being the phase named as the module", () => {
+    const [group] = permissionTree(used);
+    expect(group?.phases.map((phase) => phase.key)).toEqual(["usedvehicle", "evaluation", "takeover"]);
+    expect(group?.phases[0]?.screens.map((screen) => screen.key)).toEqual(["usedvehicle_evaluation", "usedvehicle_evaluation_condition", "usedvehicle_evaluation_offer"]);
+    expect(group?.screens).toHaveLength(5);
+  });
+
+  it("is one phase for a module whose screens are all one level", () => {
+    expect(permissionTree(catalogue)[1]?.phases.map((phase) => phase.key)).toEqual(["customer", "lead"]);
+  });
+});
+
 describe("requirements", () => {
   it("walks what a permission needs and what needs it, transitively", () => {
     expect(requiredClosure(catalogue, "crm.customer:delete").sort()).toEqual(["crm.customer:update", "crm.customer:view"]);

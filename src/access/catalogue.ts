@@ -42,7 +42,17 @@ export interface PermissionScreen {
 export interface PermissionGroup {
   readonly key: string;
   readonly screens: readonly PermissionScreen[];
+  /** The same screens by phase, in the order each phase's first screen appears. */
+  readonly phases: readonly PermissionPhase[];
 }
+
+/** The screens of one phase of a module: the first dot-segment of their `resource` (`usedvehicle.evaluation.offer` → `evaluation`); a permission of the module itself is the phase named as the module. */
+export interface PermissionPhase {
+  readonly key: string;
+  readonly screens: readonly PermissionScreen[];
+}
+
+export const phaseKeyOf = (meta: Pick<PermissionMeta, "module" | "resource">): string => (meta.resource === "" ? meta.module : (meta.resource.split(".")[0] ?? meta.module));
 
 export const SYSTEM_GROUP = "system";
 
@@ -67,12 +77,17 @@ export function permissionTree(catalogue: PermissionCatalogue): readonly Permiss
     groups.set(groupOf(meta), screens);
   }
   const keys = [...groups.keys()].sort((a, b) => Number(a === SYSTEM_GROUP) - Number(b === SYSTEM_GROUP) || a.localeCompare(b));
-  return keys.map((key) => ({
-    key,
-    screens: [...(groups.get(key) ?? [])]
+  return keys.map((key) => {
+    const screens = [...(groups.get(key) ?? [])]
       .map(([screen, permissions]) => ({ key: screen, permissions: permissions.sort((a, b) => verbRank(a.verb) - verbRank(b.verb) || a.verb.localeCompare(b.verb)) }))
-      .sort((a, b) => a.key.localeCompare(b.key)),
-  }));
+      .sort((a, b) => a.key.localeCompare(b.key));
+    const phases = new Map<string, PermissionScreen[]>();
+    for (const screen of screens) {
+      const phase = phaseKeyOf(screen.permissions[0]!);
+      phases.set(phase, [...(phases.get(phase) ?? []), screen]);
+    }
+    return { key, screens, phases: [...phases].map(([phase, inPhase]) => ({ key: phase, screens: inPhase })) };
+  });
 }
 
 /** Everything `id` needs, transitively (not `id` itself). */
