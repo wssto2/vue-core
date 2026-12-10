@@ -51,6 +51,7 @@
       "requires": "Requires: {names}.",
       "not_held": "You don't hold this permission, so you can't give it.",
       "modules": "Modules",
+      "phases": "Phases",
       "turn_on_all": "Turn on all",
       "turn_off_all": "Turn off all",
       "completed": "The role lacked some permissions that its other permissions need, so they are switched on: {names}. Save the role to apply the change.",

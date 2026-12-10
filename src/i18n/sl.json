@@ -51,6 +51,7 @@
       "requires": "Zahteva: {names}.",
       "not_held": "Tega dovoljenja nimate, zato ga ne morete dodeliti.",
       "modules": "Moduli",
+      "phases": "Faze",
       "turn_on_all": "Vklopi vse",
       "turn_off_all": "Izklopi vse",
       "completed": "Vloga ni imela vseh dovoljenj, ki jih potrebujejo njena druga dovoljenja, zato so vklopljena: {names}. Shranite vlogo, da se sprememba uveljavi.",

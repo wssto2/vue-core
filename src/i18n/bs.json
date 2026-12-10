@@ -51,6 +51,7 @@
       "requires": "Zahtijeva: {names}.",
       "not_held": "Nemate ovu dozvolu pa je ne možete dati.",
       "modules": "Moduli",
+      "phases": "Faze",
       "turn_on_all": "Uključi sve",
       "turn_off_all": "Isključi sve",
       "completed": "Uloga nije imala sva ovlaštenja koja trebaju njena druga ovlaštenja, pa su uključena: {names}. Sačuvajte ulogu da se promjena primijeni.",

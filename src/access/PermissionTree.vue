@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { Button } from "../button";
 import { Tabs } from "../controls";
 import { FormGroup, SegmentedField, SwitchField } from "../form";
 import { Badge } from "../state";
 import { usePlatform, type AccessQualifier, type Permission } from "../platform";
-import { grant, grantable, groupOf, ownableQualifier, permissionTree, qualifierGrantable, revoke, setOwnableQualifier, type Grants, type PermissionEntry, type PermissionScreen } from "./catalogue";
+import { grant, grantable, groupOf, ownableQualifier, permissionTree, qualifierGrantable, revoke, setOwnableQualifier, type Grants, type PermissionEntry, type PermissionPhase, type PermissionScreen } from "./catalogue";
 import { useAccessContext } from "./context";
 import { useAccessLabels } from "./labels";
 
@@ -19,7 +19,7 @@ import { useAccessLabels } from "./labels";
  */
 const props = defineProps<{ grants: Grants; readonly: boolean }>();
 
-const { t } = useI18n();
+const { t, te } = useI18n();
 const { catalogue } = useAccessContext();
 const labels = useAccessLabels();
 const { access } = usePlatform();
@@ -49,6 +49,60 @@ function toggleAll() {
   }
 }
 
+// A module with two or more phases (the first segment of its screens' resources) shows them: a list under the module, a chip row on phones, a heading in the pane.
+const phases = computed(() => current.value?.phases ?? []);
+const phased = computed(() => phases.value.length >= 2);
+const phase = ref("");
+const panel = useTemplateRef<HTMLElement>("panel");
+const chips = useTemplateRef<HTMLElement>("chips");
+
+// The phase's own label, else the label of its first screen.
+const phaseLabel = (module: string, item: PermissionPhase) => labels.screenLabel(te(`access.resources.${module}_${item.key}`) ? `${module}_${item.key}` : item.screens[0]!.key);
+const phaseIds = (item: PermissionPhase) => item.screens.flatMap((screen) => screen.permissions.map((entry) => entry.id));
+const phaseCount = (item: PermissionPhase) => `${phaseIds(item).filter((id) => id in props.grants).length} / ${phaseIds(item).length}`;
+// Inside a phase the group drops the phase's name ("Used evaluation · Offer" → "Offer"); the phase's own screen needs no header.
+function groupHeader(module: string, item: PermissionPhase, screen: PermissionScreen): string | undefined {
+  if (!phased.value) return labels.screenLabel(screen.key);
+  if (screen.key === `${module}_${item.key}` || (item.key === module && screen.key === module)) return undefined;
+  const [first, ...rest] = labels.screenLabel(screen.key).split(" · ");
+  return rest.length > 0 && first === phaseLabel(module, item) ? rest.join(" · ") : labels.screenLabel(screen.key);
+}
+const sections = computed<readonly PermissionPhase[]>(() => (phased.value ? phases.value : [{ key: "", screens: current.value?.screens ?? [] }]));
+
+const smooth = (): ScrollBehavior => (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
+function goTo(key: string) {
+  phase.value = key;
+  panel.value?.querySelector(`[data-phase-heading="${key}"]`)?.scrollIntoView?.({ behavior: smooth(), block: "start" });
+}
+
+// The phase in view: the section crossing a band just under the sticky bar.
+let observer: IntersectionObserver | null = null;
+function observe() {
+  observer?.disconnect();
+  observer = null;
+  phase.value = phases.value[0]?.key ?? "";
+  if (!phased.value || !panel.value || typeof IntersectionObserver === "undefined") return;
+  const seen = new Set<string>();
+  observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        const key = (entry.target as HTMLElement).dataset.phase ?? "";
+        if (entry.isIntersecting) seen.add(key);
+        else seen.delete(key);
+      }
+      const inView = phases.value.find((item) => seen.has(item.key));
+      if (inView) phase.value = inView.key;
+    },
+    { rootMargin: "-96px 0px -70% 0px" },
+  );
+  for (const section of panel.value.querySelectorAll("[data-phase]")) observer.observe(section);
+}
+watch(() => current.value?.key, () => void nextTick(observe));
+onMounted(observe);
+onBeforeUnmount(() => observer?.disconnect());
+// On a phone the chip of the phase in view stays in view.
+watch(phase, () => void nextTick(() => chips.value?.querySelector(`[data-chip="${phase.value}"]`)?.scrollIntoView?.({ behavior: smooth(), inline: "center", block: "nearest" })));
+
 const ownablesOf = (screen: PermissionScreen) => [...new Set(screen.permissions.map((entry) => entry.ownable).filter((ownable): ownable is string => ownable !== null))];
 const whoseOptions = (ownable: string) =>
   (["own", "own_location", "all"] as const).map((value) => ({ value, label: labels.qualifierLabel(value), disabled: !qualifierGrantable(catalogue, props.grants, ownable, value, holds) }));
@@ -73,17 +127,38 @@ const setGranted = (id: string, on: boolean) => (on ? grant(catalogue, props.gra
   <div class="flex min-w-0 flex-col gap-4 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-8" data-test="permission-tree">
     <!-- Modules: a list on wide screens, the scope bar on phones -->
     <nav class="hidden flex-col gap-0.5 lg:sticky lg:top-4 lg:flex" :aria-label="t('core.access.modules')" data-test="tree-modules">
-      <button v-for="group in tree" :key="group.key" type="button" :data-test="`tree-module-${group.key}`"
+      <template v-for="group in tree" :key="group.key">
+      <button type="button" :data-test="`tree-module-${group.key}`"
         :aria-current="active === group.key ? 'true' : undefined"
         class="flex h-9 items-center justify-between gap-3 rounded-control px-3 text-left text-body transition-colors duration-motion-fast hover:bg-fill focus-visible:outline-2 focus-visible:outline-border-focus"
         :class="active === group.key ? 'bg-tint-soft font-semibold text-content-strong' : 'text-content'" @click="active = group.key">
         <span class="min-w-0 flex-1 truncate">{{ labels.groupLabel(group.key) }}</span>
         <span class="text-footnote tabular-nums text-content-muted" :data-test="`tree-count-${group.key}`">{{ countText(group.key) }}</span>
       </button>
+      <ul v-if="active === group.key && phased" class="my-0.5 ml-3 flex flex-col border-l border-border-separator" :aria-label="t('core.access.phases')" data-test="tree-phases">
+        <li v-for="item in phases" :key="item.key">
+          <button type="button" :data-test="`tree-phase-${group.key}-${item.key}`" :aria-current="phase === item.key ? 'true' : undefined"
+            class="-ml-px flex h-8 w-full items-center justify-between gap-3 border-l-2 pr-3 pl-3 text-left text-subheadline transition-colors duration-motion-fast hover:bg-fill focus-visible:outline-2 focus-visible:outline-border-focus"
+            :class="phase === item.key ? 'border-tint text-content-link' : 'border-transparent text-content-muted'" @click="goTo(item.key)">
+            <span class="min-w-0 flex-1 truncate">{{ phaseLabel(group.key, item) }}</span>
+            <span class="text-footnote tabular-nums">{{ phaseCount(item) }}</span>
+          </button>
+        </li>
+      </ul>
+      </template>
     </nav>
     <Tabs v-model="active" :tabs="tabs" presentation="scope" class="lg:hidden" />
+    <!-- Phones: the phases of the open module, quieter than the modules above -->
+    <div v-if="current && phased" ref="chips" class="-mx-screen-padding flex gap-2 overflow-x-auto px-screen-padding pb-1 lg:hidden" role="group" :aria-label="t('core.access.phases')" data-test="tree-phase-chips">
+      <button v-for="item in phases" :key="item.key" type="button" :data-chip="item.key" :data-test="`tree-phase-${current.key}-${item.key}`" :aria-current="phase === item.key ? 'true' : undefined"
+        class="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-footnote transition-colors duration-motion-fast focus-visible:outline-2 focus-visible:outline-border-focus"
+        :class="phase === item.key ? 'bg-tint-soft font-semibold text-content-link' : 'bg-surface-cell text-content-muted'" @click="goTo(item.key)">
+        <span>{{ phaseLabel(current.key, item) }}</span>
+        <span class="tabular-nums">{{ phaseCount(item) }}</span>
+      </button>
+    </div>
 
-    <div v-if="current" class="flex min-w-0 flex-col gap-6" :data-test="`tree-panel-${current.key}`">
+    <div v-if="current" ref="panel" class="flex min-w-0 flex-col gap-6" :data-test="`tree-panel-${current.key}`">
       <div class="flex min-w-0 items-center justify-between gap-3 px-row-inset">
         <h2 class="min-w-0 flex-1 text-headline font-semibold text-content-strong">{{ labels.groupLabel(current.key) }}</h2>
         <span class="text-footnote tabular-nums text-content-muted">{{ countText(current.key) }}</span>
@@ -92,21 +167,27 @@ const setGranted = (id: string, on: boolean) => (on ? grant(catalogue, props.gra
         </span>
       </div>
 
-      <FormGroup v-for="screen in current.screens" :key="screen.key" :header="labels.screenLabel(screen.key)">
-        <!-- Whose records: only where the catalogue says the permission has an owner -->
-        <SegmentedField v-for="ownable in ownablesOf(screen)" :key="ownable" :label="labels.ownableLabel(ownable)" :hint="whoseHint(screen, ownable)"
-          :model-value="ownableQualifier(catalogue, props.grants, ownable) ?? 'own'" :options="whoseOptions(ownable)"
-          :disabled="props.readonly || ownableQualifier(catalogue, props.grants, ownable) === null" @update:model-value="setWhose(ownable, $event)" />
+      <section v-for="(section, index) in sections" :key="section.key" class="flex min-w-0 flex-col gap-6" :class="phased && index > 0 ? 'border-t border-border-separator pt-6' : ''" :data-phase="section.key">
+        <div v-if="phased" class="flex min-w-0 scroll-mt-24 items-baseline gap-2 px-row-inset" :data-phase-heading="section.key" :data-test="`tree-phase-heading-${current.key}-${section.key}`">
+          <h3 class="min-w-0 text-title font-semibold text-content-strong">{{ phaseLabel(current.key, section) }}</h3>
+          <span class="text-footnote tabular-nums text-content-muted">{{ phaseCount(section) }}</span>
+        </div>
+        <FormGroup v-for="screen in section.screens" :key="screen.key" :header="groupHeader(current.key, section, screen)">
+          <!-- Whose records: only where the catalogue says the permission has an owner -->
+          <SegmentedField v-for="ownable in ownablesOf(screen)" :key="ownable" :label="labels.ownableLabel(ownable)" :hint="whoseHint(screen, ownable)"
+            :model-value="ownableQualifier(catalogue, props.grants, ownable) ?? 'own'" :options="whoseOptions(ownable)"
+            :disabled="props.readonly || ownableQualifier(catalogue, props.grants, ownable) === null" @update:model-value="setWhose(ownable, $event)" />
 
-        <SwitchField v-for="entry in screen.permissions" :key="entry.id" :label="labels.permissionLabel(entry.id)" :hint="hintOf(entry)"
-          :model-value="entry.id in props.grants" :disabled="props.readonly || (!(entry.id in props.grants) && !canGrant(entry.id))" @update:model-value="setGranted(entry.id, Boolean($event))">
-          <template v-if="entry.sensitive || entry.system || entry.organizationOnly" #before>
-            <Badge v-if="entry.sensitive" tone="warning">{{ t("core.access.sensitive") }}</Badge>
-            <Badge v-if="entry.system" tone="neutral">{{ t("core.access.system") }}</Badge>
-            <Badge v-else-if="entry.organizationOnly" tone="info">{{ t("core.access.organization_only") }}</Badge>
-          </template>
-        </SwitchField>
-      </FormGroup>
+          <SwitchField v-for="entry in screen.permissions" :key="entry.id" :label="labels.permissionLabel(entry.id)" :hint="hintOf(entry)"
+            :model-value="entry.id in props.grants" :disabled="props.readonly || (!(entry.id in props.grants) && !canGrant(entry.id))" @update:model-value="setGranted(entry.id, Boolean($event))">
+            <template v-if="entry.sensitive || entry.system || entry.organizationOnly" #before>
+              <Badge v-if="entry.sensitive" tone="warning">{{ t("core.access.sensitive") }}</Badge>
+              <Badge v-if="entry.system" tone="neutral">{{ t("core.access.system") }}</Badge>
+              <Badge v-else-if="entry.organizationOnly" tone="info">{{ t("core.access.organization_only") }}</Badge>
+            </template>
+          </SwitchField>
+        </FormGroup>
+      </section>
     </div>
   </div>
 </template>
