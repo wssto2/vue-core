@@ -21,7 +21,7 @@ const meta = (id: string): [string, PermissionMeta] => {
 const phased: PermissionCatalogue = Object.fromEntries(
   ["usedvehicle.evaluation:view", "usedvehicle.evaluation:update", "usedvehicle.evaluation.offer:view", "usedvehicle.takeover:view", "usedvehicle.prices:view", "billing:view"].map(meta),
 );
-const resources = { usedvehicle_evaluation: "Evaluation", usedvehicle_evaluation_offer: "Evaluation · Offer", usedvehicle_takeover: "Takeover" };
+const resources = { usedvehicle_evaluation: "Used · Evaluation", usedvehicle_evaluation_offer: "Evaluation / appraisal · Offer", usedvehicle_takeover: "Takeover" };
 const mine = role({ ref: "7", id: 7, name: "Mine", grants: [{ permission: "usedvehicle.evaluation:view", qualifier: "all" }] });
 const all = [accessPermissions.viewRoles, accessPermissions.manageRoles, ...Object.keys(phased)];
 
@@ -76,8 +76,35 @@ describe("the permission tree's phases", () => {
     await open();
     const panel = (await findTest("tree-panel-usedvehicle")).textContent ?? "";
     expect(panel).toContain("Offer");
-    expect(panel).not.toContain("Evaluation · Offer");
+    expect(panel).not.toContain("·");
     expect(panel.match(/Evaluation/g)).toHaveLength(1); // the phase heading only
+  });
+
+  it("writes a phase heading one step below the module's, with the phase label cut after its first ' · '", async () => {
+    await open();
+    const module = (await findTest("tree-panel-usedvehicle")).querySelector("h2")!;
+    const heading = (await findTest("tree-phase-heading-usedvehicle-evaluation")).querySelector("h3")!;
+    expect(heading.textContent).toBe("Evaluation");
+    expect(module.className).toContain("text-headline");
+    expect(heading.className).toContain("text-body");
+    expect(heading.className).not.toContain("text-title");
+  });
+
+  it("lets a long phase name in the sidebar wrap instead of truncating", async () => {
+    await open();
+    const label = sidebarItem("evaluation").querySelector("span")!;
+    expect(label.className).not.toContain("truncate");
+    expect(sidebarItem("evaluation").className).toContain("items-start");
+  });
+
+  it("keeps the module bar and the phase chips together in a sticky block on phones, the current chip marked", async () => {
+    await open();
+    const sticky = await findTest("tree-sticky");
+    expect(sticky.className).toContain("sticky");
+    expect(sticky.className).toContain("backdrop-blur");
+    expect(sticky.querySelector("[data-test=tree-phase-chips]")).not.toBeNull();
+    expect(chip("evaluation").getAttribute("aria-current")).toBe("true");
+    expect(chip("takeover").hasAttribute("aria-current")).toBe(false);
   });
 
   it("scrolls to the phase's heading when its item is clicked, and marks it", async () => {

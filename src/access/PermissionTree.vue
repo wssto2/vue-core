@@ -56,16 +56,17 @@ const phase = ref("");
 const panel = useTemplateRef<HTMLElement>("panel");
 const chips = useTemplateRef<HTMLElement>("chips");
 
-// The phase's own label, else the label of its first screen.
-const phaseLabel = (module: string, item: PermissionPhase) => labels.screenLabel(te(`access.resources.${module}_${item.key}`) ? `${module}_${item.key}` : item.screens[0]!.key);
+// A label written "Phase · Screen" is the screen under a phase heading: only what follows the first " · ".
+const afterDot = (label: string) => (label.includes(" · ") ? label.slice(label.indexOf(" · ") + 3) : label);
+// The phase's own label, else the label of its first screen; the module is above it, so "Used vehicles · Archive" reads "Archive".
+const phaseLabel = (module: string, item: PermissionPhase) => afterDot(labels.screenLabel(te(`access.resources.${module}_${item.key}`) ? `${module}_${item.key}` : item.screens[0]!.key));
 const phaseIds = (item: PermissionPhase) => item.screens.flatMap((screen) => screen.permissions.map((entry) => entry.id));
 const phaseCount = (item: PermissionPhase) => `${phaseIds(item).filter((id) => id in props.grants).length} / ${phaseIds(item).length}`;
-// Inside a phase the group drops the phase's name ("Used evaluation · Offer" → "Offer"); the phase's own screen needs no header.
+// Inside a phase the group drops the phase's name ("Preparation · Checklist" → "Checklist"); the phase's own screen needs no header.
 function groupHeader(module: string, item: PermissionPhase, screen: PermissionScreen): string | undefined {
   if (!phased.value) return labels.screenLabel(screen.key);
   if (screen.key === `${module}_${item.key}` || (item.key === module && screen.key === module)) return undefined;
-  const [first, ...rest] = labels.screenLabel(screen.key).split(" · ");
-  return rest.length > 0 && first === phaseLabel(module, item) ? rest.join(" · ") : labels.screenLabel(screen.key);
+  return afterDot(labels.screenLabel(screen.key));
 }
 const sections = computed<readonly PermissionPhase[]>(() => (phased.value ? phases.value : [{ key: "", screens: current.value?.screens ?? [] }]));
 
@@ -93,7 +94,7 @@ function observe() {
       const inView = phases.value.find((item) => seen.has(item.key));
       if (inView) phase.value = inView.key;
     },
-    { rootMargin: "-96px 0px -70% 0px" },
+    { rootMargin: `-${window.matchMedia?.("(min-width: 1024px)").matches ? 96 : 160}px 0px -70% 0px` },
   );
   for (const section of panel.value.querySelectorAll("[data-phase]")) observer.observe(section);
 }
@@ -138,24 +139,26 @@ const setGranted = (id: string, on: boolean) => (on ? grant(catalogue, props.gra
       <ul v-if="active === group.key && phased" class="my-0.5 ml-3 flex flex-col border-l border-border-separator" :aria-label="t('core.access.phases')" data-test="tree-phases">
         <li v-for="item in phases" :key="item.key">
           <button type="button" :data-test="`tree-phase-${group.key}-${item.key}`" :aria-current="phase === item.key ? 'true' : undefined"
-            class="-ml-px flex h-8 w-full items-center justify-between gap-3 border-l-2 pr-3 pl-3 text-left text-subheadline transition-colors duration-motion-fast hover:bg-fill focus-visible:outline-2 focus-visible:outline-border-focus"
+            class="-ml-px flex min-h-8 w-full items-start justify-between gap-3 border-l-2 py-1.5 pr-3 pl-3 text-left text-subheadline transition-colors duration-motion-fast hover:bg-fill focus-visible:outline-2 focus-visible:outline-border-focus"
             :class="phase === item.key ? 'border-tint text-content-link' : 'border-transparent text-content-muted'" @click="goTo(item.key)">
-            <span class="min-w-0 flex-1 truncate">{{ phaseLabel(group.key, item) }}</span>
+            <span class="min-w-0 flex-1">{{ phaseLabel(group.key, item) }}</span>
             <span class="text-footnote tabular-nums">{{ phaseCount(item) }}</span>
           </button>
         </li>
       </ul>
       </template>
     </nav>
-    <Tabs v-model="active" :tabs="tabs" presentation="scope" class="lg:hidden" />
-    <!-- Phones: the phases of the open module, quieter than the modules above -->
-    <div v-if="current && phased" ref="chips" class="-mx-screen-padding flex gap-2 overflow-x-auto px-screen-padding pb-1 lg:hidden" role="group" :aria-label="t('core.access.phases')" data-test="tree-phase-chips">
+    <!-- Phones: the module bar and under it the phases of the open module, quieter, both stuck under the navigation bar while the tree scrolls -->
+    <div class="sticky top-[calc(var(--shell-banner-h,0px)+var(--app-bar-height))] z-10 -mx-screen-padding flex flex-col gap-2 bg-surface-page/85 px-screen-padding py-2 backdrop-blur-xl lg:hidden" data-test="tree-sticky">
+    <Tabs v-model="active" :tabs="tabs" presentation="scope" />
+    <div v-if="current && phased" ref="chips" class="-mx-screen-padding flex gap-2 overflow-x-auto px-screen-padding pb-1" role="group" :aria-label="t('core.access.phases')" data-test="tree-phase-chips">
       <button v-for="item in phases" :key="item.key" type="button" :data-chip="item.key" :data-test="`tree-phase-${current.key}-${item.key}`" :aria-current="phase === item.key ? 'true' : undefined"
         class="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-footnote transition-colors duration-motion-fast focus-visible:outline-2 focus-visible:outline-border-focus"
         :class="phase === item.key ? 'bg-tint-soft font-semibold text-content-link' : 'bg-surface-cell text-content-muted'" @click="goTo(item.key)">
         <span>{{ phaseLabel(current.key, item) }}</span>
         <span class="tabular-nums">{{ phaseCount(item) }}</span>
       </button>
+    </div>
     </div>
 
     <div v-if="current" ref="panel" class="flex min-w-0 flex-col gap-6" :data-test="`tree-panel-${current.key}`">
@@ -168,8 +171,8 @@ const setGranted = (id: string, on: boolean) => (on ? grant(catalogue, props.gra
       </div>
 
       <section v-for="(section, index) in sections" :key="section.key" class="flex min-w-0 flex-col gap-6" :class="phased && index > 0 ? 'border-t border-border-separator pt-6' : ''" :data-phase="section.key">
-        <div v-if="phased" class="flex min-w-0 scroll-mt-24 items-baseline gap-2 px-row-inset" :data-phase-heading="section.key" :data-test="`tree-phase-heading-${current.key}-${section.key}`">
-          <h3 class="min-w-0 text-title font-semibold text-content-strong">{{ phaseLabel(current.key, section) }}</h3>
+        <div v-if="phased" class="flex min-w-0 scroll-mt-40 items-baseline gap-2 px-row-inset lg:scroll-mt-24" :data-phase-heading="section.key" :data-test="`tree-phase-heading-${current.key}-${section.key}`">
+          <h3 class="min-w-0 text-body font-semibold text-content-strong">{{ phaseLabel(current.key, section) }}</h3>
           <span class="text-footnote tabular-nums text-content-muted">{{ phaseCount(section) }}</span>
         </div>
         <FormGroup v-for="screen in section.screens" :key="screen.key" :header="groupHeader(current.key, section, screen)">
