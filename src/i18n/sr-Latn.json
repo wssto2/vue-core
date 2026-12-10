@@ -125,7 +125,6 @@
         "at": "u {time}",
         "holders": "Nema osoba | vrijedi za {count} osobu | vrijedi za {count} osobe | vrijedi za {count} osoba | vrijedi za {count} osoba",
         "more": "Nema dopuštenja | i još {count} dopuštenje | i još {count} dopuštenja | i još {count} dopuštenja | i još {count} dopuštenja",
-        "by": "{actor}: {what}",
         "footer": "Nova verzija aplikacije ne mijenja prilagođenu ulogu. Dopuštenja koja donese nova verzija ovdje se uključuju ručno.",
         "what": {
           "created": "uloga je izrađena",
@@ -133,8 +132,8 @@
           "renamed": "uloga je preimenovana",
           "attrs": "promijenjena ograničenja",
           "saved": "uloga je sačuvana",
-          "added": "Nema dopuštenja | uključeno {count} dopuštenje | uključeno {count} dopuštenja | uključeno {count} dopuštenja | uključeno {count} dopuštenja",
-          "removed": "Nema dopuštenja | isključeno {count} dopuštenje | isključeno {count} dopuštenja | isključeno {count} dopuštenja | isključeno {count} dopuštenja",
+          "added": "Nema dopuštenja | uključeno {count} dopuštenje | uključena {count} dopuštenja | uključeno {count} dopuštenja | uključeno {count} dopuštenja",
+          "removed": "Nema dopuštenja | isključeno {count} dopuštenje | isključena {count} dopuštenja | isključeno {count} dopuštenja | isključeno {count} dopuštenja",
           "requalified": "Nema dopuštenja | promijenjen opseg za {count} dopuštenje | promijenjen opseg za {count} dopuštenja | promijenjen opseg za {count} dopuštenja | promijenjen opseg za {count} dopuštenja"
         },
         "fields": {

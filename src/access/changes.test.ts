@@ -90,12 +90,12 @@ describe("a role's Changes", () => {
     running = await openSheet((running = await startAccess(server(list(rows)), all, "/iam/roles/7")));
     const text = rowsText();
     expect(text).toHaveLength(3);
-    expect(text[0]).toContain("Emir Hodžić: turned on 1 permission");
+    expect(text[0]).toContain("Turned on 1 permission");
     expect(text[0]).toContain("+View leadsCRM · Leads");
     expect(text[0]).toContain("applies to 7 people");
-    expect(text[1]).toContain("Emir Hodžić: turned off 1 permission");
+    expect(text[1]).toContain("Turned off 1 permission");
     expect(text[1]).toContain("−Edit customersCRM · Customers · Own");
-    expect(text[2]).toContain("changed whose records for 1 permission");
+    expect(text[2]).toContain("Changed whose records for 1 permission");
     expect(text[2]).toContain("~View customersCRM · Customers · Own → All");
     const headers = [...document.querySelectorAll("[data-role-change-day]")].map((day) => day.textContent ?? "");
     expect(headers).toHaveLength(2);
@@ -111,8 +111,10 @@ describe("a role's Changes", () => {
     ];
     running = await openSheet((running = await startAccess(server(list(rows)), all, "/iam/roles/7")));
     const text = rowsText();
-    expect(text[0]).toContain("Ana Anić: role deleted");
-    expect(text[1]).toContain("Emir Hodžić: role created");
+    expect(text[0]).toContain("Role deleted");
+    expect(text[0]).toContain("Ana Anić·at");
+    expect(text[1]).toContain("Role created");
+    expect(text[1]).toContain("Emir Hodžić");
     expect(text[2]).toMatch(/^Role created/);
     expect(text[2]).not.toContain("applies to");
     expect(document.querySelectorAll("[data-role-change]")[2]!.textContent).not.toContain("Emir");
@@ -122,7 +124,7 @@ describe("a role's Changes", () => {
     const rows = [change({ name: { before: "Old", after: "New" }, attrs: { before: {}, after: { vehicle_kind: ["new"] } } })];
     running = await openSheet((running = await startAccess(server(list(rows)), all, "/iam/roles/7", { roleConstraints: [vehicleKind] })));
     const text = rowsText()[0]!;
-    expect(text).toContain("role renamed, restrictions changed");
+    expect(text).toContain("Role renamed, restrictions changed");
     expect(text).toContain("~NameOld → New");
     expect(text).toContain("~VehiclesAll → New only");
   });

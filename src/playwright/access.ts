@@ -1,6 +1,6 @@
 import type { Page, Route } from "@playwright/test";
-import type { Binding, Constraint, Grant, PersonRef, Role, RoleHolder, RoleSummary, Scope, ScopeOptions } from "../modules/access/entities";
-import { json, noContent, ok, refusal } from "./envelope";
+import type { Binding, Constraint, Grant, PersonRef, Role, RoleChange, RoleHolder, RoleSummary, Scope, ScopeOptions } from "../modules/access/entities";
+import { datatable, json, noContent, ok, refusal } from "./envelope";
 import { readRequest, type Call } from "./request";
 
 /**
@@ -36,6 +36,8 @@ export type Hook = (route: Route, url: URL, method: string, body: unknown) => Pr
 export type AccessOptions = {
   roles?: Role[];
   holders?: Record<string, RoleHolder[]>;
+  /** The changes of each custom role by ref, newest first (default none); answered paged by `page` / `per_page`. */
+  changes?: Record<string, RoleChange[]>;
   /** The roles the actor may give at a place (default: every predefined role). */
   bindable?: Role[];
   /** The bindings of each subject, by `user:3` / `service:21`. */
@@ -105,7 +107,7 @@ export async function serveAccess(page: Page, options: AccessOptions = {}): Prom
 
     if (path === "/iam/bindable-roles" || path === "/iam/service-accounts/bindable-roles") return route.fulfill(json(ok({ roles: options.bindable ?? wire.roles.filter((candidate) => candidate.predefined) })));
 
-    const roles = /^\/iam\/roles(?:\/([^/]+)(?:\/(holders|compare|replace))?)?$/.exec(path);
+    const roles = /^\/iam\/roles(?:\/([^/]+)(?:\/(holders|changes|compare|replace))?)?$/.exec(path);
     if (roles) {
       const [, ref, action] = roles;
       if (!ref) {
@@ -118,6 +120,14 @@ export async function serveAccess(page: Page, options: AccessOptions = {}): Prom
       const found = find(ref);
       if (!found) return route.fulfill(json({ success: false, message: "not found", code: "access.role_not_found" }, 404));
       if (action === "holders") return route.fulfill(json(ok({ holders: options.holders?.[ref] ?? [] })));
+      if (action === "changes") {
+        const rows = options.changes?.[ref] ?? [];
+        const perPage = Math.max(1, Number(url.searchParams.get("per_page")) || 20);
+        const current = Math.max(1, Number(url.searchParams.get("page")) || 1);
+        const from = (current - 1) * perPage;
+        const paged = rows.slice(from, from + perPage);
+        return route.fulfill(json(datatable(paged, undefined, { per_page: perPage, current_page: current, last_page: Math.max(1, Math.ceil(rows.length / perPage)), total: rows.length, from: paged.length ? from + 1 : 0, to: from + paged.length })));
+      }
       if (action === "compare") {
         const other = find(url.searchParams.get("with") ?? "");
         return other ? route.fulfill(json(ok(compareOf(found, other)))) : route.fulfill(json({ success: false, message: "not found" }, 404));

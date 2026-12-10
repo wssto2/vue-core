@@ -11,7 +11,7 @@ import { useAccessContext } from "./context";
 import { useAccessLabels } from "./labels";
 
 /**
- * A custom role's changes, newest first and by day: who did it and what ("Emir Hodžić: turned on 1 permission"), the permissions that were turned on (+), off (−)
+ * A custom role's changes, newest first and by day: what was done as a sentence ("Turned on 1 permission"; no gender in it), then who, when and for how many people on the last line, as in a person's Changes, the permissions that were turned on (+), off (−)
  * or given another *whose* (~) with the place they live in (module · screen · whose), a rename and a changed restriction as `before → after`, and when, for how many people. The sentence names no
  * gender (a participle of the thing changed, never of the person). More than three permission lines show three and "and N more", which opens in place. A permission the
  * catalogue does not know is shown by its identifier.
@@ -60,7 +60,6 @@ function sentence(change: RoleChange): string {
     if (what.length === 0) what.push(t("core.access.changes.what.saved"));
   }
   const text = what.join(", ");
-  if (change.actor) return t("core.access.changes.by", { actor: change.actor.name || t("core.account.somebody_else"), what: text });
   return text.charAt(0).toLocaleUpperCase(format.intlLocale) + text.slice(1);
 }
 
@@ -122,6 +121,10 @@ const markClass = (mark: Line["mark"]) => (mark === "+" ? "text-status-success-c
             <button v-if="!opened.has(entry.change) && entry.permissions.length > SHOWN" type="button" class="cursor-pointer pl-[1.125rem] text-left text-content-link" data-role-change-more
               @click="opened.add(entry.change)">{{ t("core.access.changes.more", { count: entry.permissions.length - SHOWN }) }}</button>
             <span class="flex flex-wrap items-center gap-x-1.5 pt-0.5">
+              <template v-if="entry.change.actor">
+                <span class="font-medium text-content" data-change-actor>{{ entry.change.actor.name || t("core.account.somebody_else") }}</span>
+                <span aria-hidden="true">·</span>
+              </template>
               <span>{{ t("core.access.changes.at", { time: format.time(entry.change.created_at) }) }}</span>
               <template v-if="entry.change.holders > 0">
                 <span aria-hidden="true">·</span>

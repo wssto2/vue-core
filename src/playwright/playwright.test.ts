@@ -64,6 +64,15 @@ describe("serveAccess", () => {
     expect(wire.reads).toEqual(["/iam/roles"]);
   });
 
+  it("answers a role's changes paged, and none by default", async () => {
+    const { page, request } = stubPage();
+    const entry = (id: number) => ({ id, action: "update" as const, actor: null, name: null, attrs: null, added: [], removed: [], requalified: [], holders: 0, created_at: "2026-12-09T15:39:08Z" });
+    await serveAccess(page, { roles: [admin, role("9"), role("10")], changes: { "9": [entry(3), entry(2), entry(1)] } });
+    expect((await request("GET", "/api/v1/iam/roles/9/changes?page=2&per_page=2"))?.json).toMatchObject({ data: { data: [{ id: 1 }], total: 3, last_page: 2, current_page: 2, per_page: 2 } });
+    expect((await request("GET", "/api/v1/iam/roles/10/changes"))?.json).toMatchObject({ data: { data: [], total: 0, last_page: 1 } });
+    expect((await request("GET", "/api/v1/iam/roles/nobody/changes"))?.status).toBe(404);
+  });
+
   it("compares two roles and answers an unknown one with 404", async () => {
     const { page, request } = stubPage();
     await serveAccess(page, { roles: [admin, sales] });

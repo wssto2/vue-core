@@ -125,7 +125,6 @@
         "at": "at {time}",
         "holders": "Nobody | applies to {count} person | applies to {count} people | applies to {count} people | applies to {count} people",
         "more": "No permissions | and {count} more permission | and {count} more permissions | and {count} more permissions | and {count} more permissions",
-        "by": "{actor}: {what}",
         "footer": "A new version of the application does not change a custom role. Permissions a new version brings are turned on here by hand.",
         "what": {
           "created": "role created",
